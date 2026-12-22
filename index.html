@@ -495,7 +495,7 @@
   }
 
   // ---------- main loop ----------
-  let last = 0, awayNote = null;
+  let last = 0, away = null;
   function frame(ts) {
     GameUI.raf(frame);
     const dt = Math.min(0.5, (ts - last) / 1000 || 0); last = ts;
@@ -519,7 +519,8 @@
           n = Math.min(n, 2500);
         } else { acc += dt * 60; n = Math.min(Math.floor(acc), 180); acc -= n; if (acc > 120) acc = 0; }
         for (let k = 0; k < n; k++) S.tick(g);
-        if (n > 90) { const a = snapshot(); const parts = []; if (a.weeds > before.weeds) parts.push((a.weeds - before.weeds) + ' new weeds'); if (a.wl > before.wl) parts.push((a.wl - before.wl) + ' wilted plants'); if (a.res > before.res) parts.push('a contest was judged'); toast('While you were away (' + hm(n) + '): ' + (parts.join(', ') || 'all quiet'), 4500); }
+        if (n > 90) { if (!away) away = { b: before, t0: g.tick - n }; }
+        else if (away) { const a = snapshot(), b = away.b, parts = []; if (a.weeds > b.weeds) parts.push((a.weeds - b.weeds) + ' new weeds'); if (a.wl > b.wl) parts.push((a.wl - b.wl) + ' wilted plants'); if (a.res > b.res) parts.push('a contest was judged'); if (a.coins > b.coins + 0.5) parts.push('+' + Math.round(a.coins - b.coins) + ' coins from prizes'); toast('While you were away (' + hm(g.tick - away.t0) + '): ' + (parts.join(', ') || 'all quiet'), 5000); away = null; }
         if (n > 0 && (g.res.length > before.res || g.tick % 15 === 0)) drawTabs();
         if (g.res.length > seen && !pauseBy.menu && $('sheet').style.display !== 'block') { resultSheet(); }
         else if (g.finished && !finShown && $('sheet').style.display !== 'block' && !pauseBy.menu) showEnd();
