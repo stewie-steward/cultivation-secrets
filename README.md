@@ -6,7 +6,7 @@ A cozy garden game for the browser, built for phones (iPhone home-screen web app
 
 ## How it works
 - **Time**: one garden minute is one real minute (pace "real time"). A week is a week. You check in two to six times a day for a few minutes; the garden keeps growing while you are away (up to 3 days at a time). A month of real time unlocks everything. Pace "quick" runs one garden hour per second while the page is open, to try the game out.
-- **Check-in**: pull weeds and sweep leaves (tap, or drag over several tiles), water the thirsty plants, harvest coins, clear a new tile of jungle, redesign (moving a plant is free), leave.
+- **Check-in**: one tap does the obvious thing. Tap weeds or leaves to pull them (drag to sweep a row), a thirsty plant to water it, a ripe plant to harvest it, jungle to clear it. The two round buttons on the board water or harvest everything at once. Pick a plant in the tray under the board and tap or drag over free soil to plant (tap a free tile first and then a plant works too). Drag a plant to move it (free), or tap it for Move and Remove. The Build tab lays paths (drag for a long one) and builds the pond, pavilion, greenhouse and the dog. The score chip top right is the live judging preview. A garden that is already running opens straight away, the menu is behind the button top left.
 - **Plants**: flowers grow in 2 to 4 hours, bushes in 8 to 12 hours, trees in 2 to 3 days. A growing plant needs water; the can gains one pour every 20 minutes and holds 12 hours of refills (36 pours). Grown plants pay coins and hold up to three harvests.
 - **Weeks and contests**: every week has a season, a theme and a contest, judged on Sunday night by three judges.
 
@@ -29,3 +29,6 @@ After week 4 the garden goes on with rotating contests; the score is set by the 
 
 ## Tests
 `node test/rules.js` (rule checks, replay round trip, determinism) and `node test/balance.js` (bot players). No build step, no dependencies.
+
+## Files
+`sim.js` rules (no DOM, no clock), `art.js` all drawing (cached ground layer and plant sprites, ambient animation, tap effects), `index.html` page, panel and input, `ui.js` the shared game-kit shell (do not edit).

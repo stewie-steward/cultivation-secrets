@@ -19,22 +19,43 @@
   #hud { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:2px 2px; font-weight:700; }
   #hud .grp { display:flex; gap:6px; align-items:center; }
   .ib { width:36px; height:36px; border-radius:50%; border:1.5px solid var(--line); background:var(--panel); color:var(--text); font-size:16px; line-height:1; padding:0; cursor:pointer; flex:none; }
-  .res { background:var(--panel); border-radius:14px; padding:5px 10px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .res { background:var(--panel); border-radius:14px; padding:5px 9px; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ic { display:inline-block; width:11px; height:11px; margin-right:5px; vertical-align:-1px; }
+  .ic.dr { background:var(--water); border-radius:0 50% 50% 50%; transform:rotate(45deg) scale(.85); } .ic.co { background:var(--gold); border-radius:50%; box-shadow:inset 0 0 0 2px #b07a00; }
   #coins { color:var(--gold); } #pours { color:var(--water); }
-  #banner { padding:4px 4px 2px; font-size:12px; color:var(--muted); min-height:56px; line-height:1.25; }
+  #score { border:1.5px solid var(--line); color:var(--text); font:inherit; font-weight:700; cursor:pointer; } #score b { color:var(--accent); }
+  #banner { padding:3px 4px 3px; font-size:12px; color:var(--muted); height:35px; overflow:hidden; line-height:1.3; white-space:nowrap; }
+  #banner div { overflow:hidden; text-overflow:ellipsis; }
   #banner b { color:var(--text); }
-  #banner .warn { color:#ffd27a; display:block; }
-  #banner .warn.soon { color:var(--danger); }
+  #warns { position:absolute; left:6px; right:6px; top:4px; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:2; }
+  #warns .warn { align-self:flex-start; background:rgba(20,28,20,.82); color:#ffd27a; border-left:3px solid #ffd27a; border-radius:6px; padding:3px 8px; font-size:12px; line-height:1.25; max-width:100%; }
+  #warns .warn.soon { color:#ffb0a8; border-left-color:var(--danger); }
+  #fabs { position:absolute; right:8px; bottom:6px; display:flex; flex-direction:row; gap:10px; z-index:2; }
+  .fab { position:relative; width:46px; height:46px; border-radius:50%; border:2px solid rgba(255,255,255,.85); background:var(--panel); color:#fff; padding:0; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; }
+  .fab svg { width:26px; height:26px; }
+  .fab.w { background:#2a7fc4; } .fab.h { background:#c58a0a; }
+  .fab.off { opacity:.5; filter:grayscale(.6); }
+  .fab i { position:absolute; top:-6px; right:-6px; min-width:22px; height:22px; border-radius:11px; background:#fff; color:#222; font:800 12px/22px system-ui; font-style:normal; text-align:center; padding:0 4px; }
+  .fab.off i { display:none; }
   #wrap { flex:1; min-height:0; position:relative; overflow:hidden; }
   canvas { display:block; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:10px; touch-action:none; }
-  #panel { flex:none; padding:6px 0 4px; display:flex; flex-direction:column; gap:6px; }
+  #panel { flex:none; padding:4px 0 4px; display:flex; flex-direction:column; gap:5px; }
   #tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
   .tab { background:var(--panel); border:1.5px solid transparent; color:var(--text); border-radius:10px; min-height:44px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; padding:2px; line-height:1.1; }
   .tab.on { border-color:var(--accent); color:var(--accent); }
   .tab .dot { color:var(--gold); }
-  #ctx { min-height:96px; display:flex; flex-direction:column; gap:6px; }
-  #ctx .info { color:var(--muted); font-size:12px; line-height:1.3; padding:0 2px; min-height:32px; }
-  #ctx .info b { color:var(--text); }
+  #info { color:var(--muted); font-size:12px; line-height:1.3; padding:0 2px; height:32px; overflow:hidden; }
+  #info b { color:var(--text); }
+  #ctx { height:74px; display:flex; flex-direction:column; justify-content:center; gap:6px; }
+  .tray { align-items:stretch; height:74px; }
+  .tray .grp { flex:none; writing-mode:vertical-rl; transform:rotate(180deg); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:center; padding:0 1px; }
+  .tray .btn { height:74px; padding:2px 4px; gap:0; justify-content:flex-start; position:relative; }
+  .tray .btn img { width:44px; height:44px; display:block; pointer-events:none; }
+  .tray .btn .nm { font-size:11px; line-height:1.1; }
+  .tray .btn small { font-size:10px; }
+  .tray .btn small.no { color:#ff9b8f; }
+  .tray .btn.lock img { filter:grayscale(1) brightness(.7); }
+  .btn.warn { border-color:var(--danger); color:var(--danger); }
   .row { display:flex; gap:6px; }
   .btn { background:var(--panel); border:1.5px solid transparent; color:var(--text); border-radius:10px; min-height:44px; padding:4px 10px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; flex:1; }
   .btn small { color:var(--muted); font-weight:500; font-size:10px; }
@@ -42,7 +63,7 @@
   .btn.lock { opacity:.45; }
   .btn.go { border-color:var(--ok); color:var(--ok); }
   .tray { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; touch-action:pan-x; }
-  .tray .btn { flex:none; min-width:76px; }
+  .tray .btn { flex:none; min-width:68px; }
   .sw { width:14px; height:14px; border-radius:50%; display:inline-block; margin-bottom:2px; border:1px solid rgba(255,255,255,.4); }
   #sheet { position:fixed; inset:0; z-index:6; display:none; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px); }
   #sheet .in { max-width:480px; margin:0 auto; }
@@ -89,13 +110,14 @@
 <div id="app">
   <div id="hud">
     <span class="grp"><button id="gear" class="ib" aria-label="Menu"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:middle"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span>
-    <span class="grp"><span class="res" id="pours"></span><span class="res" id="coins"></span></span>
+    <span class="grp"><span class="res" id="pours"></span><span class="res" id="coins"></span><button class="res" id="score" aria-label="Judging preview"></button></span>
   </div>
   <div id="banner"></div>
-  <div id="wrap"><canvas id="c"></canvas><div id="rtag">REPLAY</div></div>
+  <div id="wrap"><canvas id="c"></canvas><div id="warns"></div><div id="fabs"><button class="fab w" id="fabW" aria-label="Water all"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c3.6 4.6 6.2 7.7 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 10.200 8.400 7.100 12 2.500z"/></svg><i></i></button><button class="fab h" id="fabH" aria-label="Harvest all"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500" fill="#ffd23f" stroke="#fff" stroke-width="1.500"/><circle cx="12" cy="12" r="6.500" fill="none" stroke="#b07a00" stroke-width="1.500"/><path d="M12 8v8M9.500 10.500c0-1 1-1.500 2.500-1.500s2.500.5 2.500 1.500-1 1.300-2.500 1.500-2.500.5-2.500 1.500 1 1.500 2.500 1.500 2.500-.5 2.500-1.500" fill="none" stroke="#7a4b00" stroke-width="1.300"/></svg><i></i></button></div><div id="rtag">REPLAY</div></div>
   <div id="panel">
-    <div id="tabs"></div>
+    <div id="info"></div>
     <div id="ctx"></div>
+    <div id="tabs"></div>
   </div>
   <div id="rbar"><button id="rPlay">&#10074;&#10074;</button><button class="sp on" data-s="60">1h/s</button><button class="sp" data-s="480">8h/s</button><button class="sp" data-s="1920">1d/s</button><button class="sp" data-s="7680">4d/s</button><span class="tmr" id="rTime"></span><button id="rExit">Exit</button></div>
 </div>
@@ -103,6 +125,7 @@
 <div id="sheet"><div class="in" id="sheetIn"></div></div>
 <script src="ui.js"></script>
 <script src="sim.js"></script>
+<script src="art.js"></script>
 <script>
 (function () {
   const S = Sim, W = S.W, H = S.H, PL = S.PL;
@@ -112,7 +135,7 @@
   const $ = id => document.getElementById(id);
   const SAVE = 'cultivation-save';
   const ELEV = 0.82;                       // 55 degrees elevation: the flat board is squashed to sin(55)
-  let T = 36, CW = 0, CH = 0, dpr = 1, TH = 30, OY = 0;
+  let T = 36, CW = 0, CH = 0, dpr = 1, TH = 30, OY = 0, MX = 0, HHt = 0;
 
   // ---------- settings ----------
   const cleanName = v => (String(v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12)) || 'Gardener';
@@ -129,11 +152,13 @@
   function resize() {
     const wrap = $('wrap').getBoundingClientRect();
     dpr = GameUI.dpr();
-    const rows = H * ELEV + 1.7;
-    T = Math.max(14, Math.floor(Math.min(wrap.width / W, wrap.height / rows)));
-    TH = Math.floor(T * ELEV); OY = Math.floor(T * 0.15);
-    CW = T * W; CH = TH * H + Math.floor(T * 1.6) + OY;
-    cv.width = CW * dpr; cv.height = CH * dpr; cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
+    const rows = H * ELEV + 0.45 + 1.6;
+    T = Math.max(14, Math.floor(Math.min(wrap.width / (W + 0.7), wrap.height / rows)));
+    MX = Math.round(T * 0.35); OY = Math.round(T * 0.45); HHt = Math.floor(T * 1.6);
+    TH = Math.max(Math.floor(T * ELEV), Math.min(Math.floor(T * 1.02), Math.floor((wrap.height - OY - HHt) / H)));   // use spare height: the board gets a bit more top-down
+    CW = T * W + 2 * MX; CH = OY + TH * H + HHt;
+    cv.width = Math.ceil(CW * dpr); cv.height = Math.ceil(CH * dpr); cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
+    Art.setView({ T, TH, OY, MX, HH: HHt, CW, CH, dpr });
   }
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
@@ -198,9 +223,9 @@
 
   // ---------- game state, saving ----------
   let g, rep = null, liveG = null, acc = 0, startMs = Date.now(), seen = 0, finShown = false;
-  let tool = 'tend', selPlant = 0, dsub = 'move', selBuild = 1, moveFrom = null, selTile = -1;
+  let tool = 'plant', selPlant = -1, selBuild = 0, moveFrom = null, selTile = -1;
   function newGarden() {
-    g = S.newGame({ difficulty, pace, name: pname }); startMs = Date.now(); acc = 0; seen = 0; finShown = false; tool = 'tend'; selTile = -1; moveFrom = null;
+    g = S.newGame({ difficulty, pace, name: pname }); startMs = Date.now(); acc = 0; seen = 0; finShown = false; tool = 'plant'; selTile = -1; moveFrom = null; selPlant = -1; selBuild = 0;
     save(); refreshUI();
   }
   function save() {
@@ -231,106 +256,204 @@
   const hm = m => { const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return (d ? d + ' d ' : '') + h + ' h'; };
   const clock = () => { const m = g.tick % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  let lastBanner = '', lastWarn = '', lastCoins = '', lastPours = '';
   function banner() {
     if (!g) return;
     const w = S.week(g), th = S.THEMES.find(t => t.id === S.themeOf(g, w)), left = w * S.WEEK - g.tick;
     const nm = w <= S.FINALE ? S.CONTESTS[w - 1] : 'Rotating contest';
-    let h = '<b>Week ' + w + ' &middot; ' + S.SEASONS[S.season(w)] + '</b> &middot; ' + DAYS[S.day(g) % 7] + ' ' + clock() + ' &middot; ' + nm + ' in ' + hm(left) + '<br>Theme: <b>' + esc(th.n) + '</b>';
-    for (const e of S.warnings(g)) h += '<span class="warn' + (e.in < 180 ? ' soon' : '') + '">In ' + hm(e.in) + ': ' + esc(e.text) + '</span>';
-    $('banner').innerHTML = h;
-    $('coins').textContent = Math.floor(g.coins) + ' coins';
-    $('pours').textContent = 'Water ' + g.pours + '/' + S.POURCAP;
+    const h = '<div><b>Week ' + w + ' &middot; ' + S.SEASONS[S.season(w)] + '</b> &middot; ' + DAYS[S.day(g) % 7] + ' ' + clock() + ' &middot; ' + nm + ' in ' + hm(left).replace(/ /g, '') + '</div><div>Theme: <b>' + esc(th.n) + '</b> &middot; ' + esc(th.d) + '</div>';
+    if (h !== lastBanner) { lastBanner = h; $('banner').innerHTML = h; }
+    let wh = ''; for (const e of S.warnings(g)) wh += '<span class="warn' + (e.in < 180 ? ' soon' : '') + '">In ' + hm(e.in) + ': ' + esc(e.text) + '</span>';
+    if (wh !== lastWarn) { lastWarn = wh; $('warns').innerHTML = wh; }
+    const ct = '<i class="ic co"></i>' + Math.floor(g.coins), pt = '<i class="ic dr"></i>' + g.pours + '/' + S.POURCAP;
+    if (ct !== lastCoins) { lastCoins = ct; $('coins').innerHTML = ct; } if (pt !== lastPours) { lastPours = pt; $('pours').innerHTML = pt; }
   }
 
   // ---------- panel ----------
-  const TABS = [['tend', 'Tend'], ['plant', 'Plant'], ['design', 'Design'], ['build', 'Build'], ['judge', 'Judge']];
-  function refreshUI() { drawTabs(); refreshCtx(); }
+  // One tap does the obvious thing: pull weeds, water, harvest, clear. Tap free soil to open the plant picker for it.
+  // Tap a plant to select it (Move / Remove), or drag it to its new place. Water all and Harvest all are always on the board.
+  const TABS = [['plant', 'Garden'], ['build', 'Build'], ['judge', 'Judge']];
+  const kindOf = i => g.ground[i] === 0 ? 'jungle' : g.at[i] >= 0 ? 'plant' : g.sv[i] ? 'struct' : g.deco[i] ? 'deco' : g.ground[i] === 2 ? 'path' : 'empty';
+  const needsWater = p => p.w || (p.g < PL[p.t].gt && p.wet <= PL[p.t].wet / 2);
+  const tilePx = i => [MX + (i % W) * T + T / 2, OY + Math.floor(i / W) * TH + TH * .55];
+  const heightName = h => h === 1 ? 'low' : h === 2 ? 'medium' : 'tall';
+  function refreshUI() { drawTabs(); refreshCtx(); refreshInfo(true); }
   function drawTabs() {
     const el = $('tabs'); el.innerHTML = '';
     for (const [id, n] of TABS) {
       const b = document.createElement('button'); b.className = 'tab' + (tool === id ? ' on' : ''); b.textContent = n;
       if (id === 'judge' && g && S.week(g) > 0 && g.res.length > seen) b.innerHTML = n + ' <span class="dot">&bull;</span>';
-      b.onclick = () => { if (id === 'judge') { openJudge(); return; } tool = id; moveFrom = null; refreshUI(); };
+      b.onclick = () => { if (id === 'judge') { openJudge(); return; } if (tool !== id) { tool = id; moveFrom = null; if (id === 'build') selTile = -1; } refreshUI(); };
       el.appendChild(b);
     }
   }
   function info(i) {
-    if (i < 0) return 'Tap a tile.';
-    const x = i % W, y = Math.floor(i / W);
-    if (g.ground[i] === 0) return S.week(g) >= S.ZONE_WEEK(y) ? '<b>Overgrown.</b> Tap to clear it for ' + S.clearCost(g) + ' coins.' : '<b>Overgrown.</b> This part opens in week ' + S.ZONE_WEEK(y) + '.';
-    const p = S.plantAt(g, i);
-    if (p) {
-      const d = PL[p.t], pct = Math.min(100, Math.floor(p.g * 100 / d.gt));
-      return '<b>' + d.n + '</b> (' + (d.h === 1 ? 'low' : d.h === 2 ? 'medium' : 'tall') + ', ' + (d.hue >= 0 ? S.HUES[d.hue] : d.hue === -2 ? 'white' : 'green') + '). ' + (p.w ? 'Wilted: pour water on it.' : pct >= 100 ? 'Fully grown' + (p.yd ? ', ' + p.yd * d.yv + ' coins ready.' : '.') : 'Growing ' + pct + '%' + (p.wet > 0 ? ', wet for ' + hm(p.wet) + '.' : ', thirsty.'));
+    const x = i % W, y = Math.floor(i / W), k = kindOf(i);
+    if (k === 'jungle') return S.week(g) >= S.ZONE_WEEK(y) ? '<b>Overgrown.</b> Tap to clear it for ' + S.clearCost(g) + ' coins.' : '<b>Overgrown.</b> This part opens in week ' + S.ZONE_WEEK(y) + '.';
+    if (k === 'plant') {
+      const p = S.plantAt(g, i), d = PL[p.t], pct = Math.min(100, Math.floor(p.g * 100 / d.gt));
+      return '<b>' + d.n + '</b> (' + heightName(d.h) + ', ' + (d.hue >= 0 ? S.HUES[d.hue] : d.hue === -2 ? 'white' : 'green') + '). ' + (p.w ? 'Wilted: tap to pour water on it.' : pct >= 100 ? 'Fully grown' + (p.yd ? ', ' + p.yd * d.yv + ' coins ready.' : ', ripe again in ' + hm(Math.max(0, Math.ceil(d.ye - p.ye))) + '.') : 'Growing ' + pct + '%' + (p.wet > 0 ? ', wet for ' + hm(p.wet) + '.' : ', thirsty: tap to water.'));
     }
-    if (g.sv[i]) return '<b>' + S.STRUCT[g.sv[i]].n + '</b>';
-    if (g.ground[i] === 2) return '<b>Path.</b>';
-    if (g.deco[i]) return ['', 'Weeds. Tap to pull them.', 'Leaves. Tap to sweep.', 'A mole hole. Tap to fill it.', 'Trampled soil. Tap to repair it: there may be a clue.'][g.deco[i]];
-    return '<b>Free soil.</b> Open the Plant tab.';
+    if (k === 'struct') return '<b>' + S.STRUCT[g.sv[i]].n + '</b>';
+    if (k === 'path') return '<b>Path.</b>';
+    if (k === 'deco') return ['', 'Weeds. Tap to pull them.', 'Leaves. Tap to sweep.', 'A mole hole. Tap to fill it.', 'Trampled soil. Tap to repair it: there may be a clue.'][g.deco[i]];
+    return '<b>Free soil.</b> ' + (tool === 'plant' && selPlant >= 0 ? 'Tap to plant a ' + PL[selPlant].n.toLowerCase() + '.' : 'Pick a plant below.');
   }
-  let lastCtx = '';
+  const plantLine = p => '<b>' + p.n + '</b>: ' + heightName(p.h) + ', grows in ' + hm(p.gt) + ', pays ' + p.yv + ' coin' + (p.yv > 1 ? 's' : '') + ' every ' + hm(Math.floor(p.ye)) + '.';
+  function infoText() {
+    if (!g) return '';
+    if (moveFrom != null) { const p = S.plantAt(g, moveFrom); return 'Moving <b>' + (p ? PL[p.t].n : '') + '</b> (free). Tap the new place.'; }
+    if (selTile >= 0) return info(selTile);
+    if (tool === 'plant') return selPlant >= 0 ? plantLine(PL[selPlant]) + ' Tap or drag over free soil.' : 'Tap weeds, thirsty or ripe plants. Pick a plant below, then tap free soil. Drag a plant to move it.';
+    if (tool === 'build') return selBuild === 'path' ? 'Tap free soil to lay a path (' + S.PATH_COST + ' coins). Drag for a long one.' : selBuild ? 'Tap free soil to build. ' + { 1: 'A pond keeps drought away and the lotus needs it.', 2: 'A pavilion adds points at the contest.', 3: 'A greenhouse shelters plants from frost and opens the rare plants.' }[selBuild] : 'Pick something to build.';
+    return 'Tap weeds, thirsty or ripe plants. Tap free soil to plant. Drag a plant to move it.';
+  }
+  let lastInfo = '';
+  function refreshInfo(force) { const t = infoText(); if (t === lastInfo && !force) return; lastInfo = t; $('info').innerHTML = t; }
+  const shortWhy = u => { const m = /week (\d+)/.exec(u) || /page (\d+)/.exec(u) || /Needs a (\w+)/.exec(u); return m ? (/page/.test(u) ? 'page ' : /Needs/.test(u) ? 'needs ' : 'week ') + m[1] : ''; };
+  let lastCtx = '', lastCtxScroll = 0;
   function refreshCtx() {
     const el = $('ctx'); if (!g) return; let h = '';
-    if (tool === 'tend') {
-      h = '<div class="info" id="inf">' + info(selTile) + '</div><div class="row"><button class="btn go" id="wAll">Water all<small>needs ' + g.pl.filter(p => p.w || (p.g < PL[p.t].gt && p.wet <= PL[p.t].wet / 2)).length + '</small></button><button class="btn go" id="hAll">Harvest all<small>' + g.pl.reduce((s, p) => s + p.yd * PL[p.t].yv, 0) + ' coins</small></button></div>';
+    const sk = selTile >= 0 ? kindOf(selTile) : '';
+    if (moveFrom != null) h = '<div class="row"><button class="btn warn" data-c="cancel">Cancel move</button></div>';
+    else if (tool === 'plant' && (sk === 'plant' || sk === 'struct' || sk === 'path')) {
+      h = '<div class="row"><button class="btn' + (sk === 'plant' ? '' : ' lock') + '" data-c="move">Move<small>free</small></button><button class="btn' + (sureRemove ? ' warn' : '') + '" data-c="remove">' + (sureRemove ? 'Tap again to confirm' : sk === 'path' ? 'Take up' : 'Remove') + '<small>' + removeGain(selTile) + '</small></button><button class="btn" data-c="done" style="flex:.5">Done</button></div>';
     } else if (tool === 'plant') {
-      h = '<div class="info" id="inf">' + (selPlant >= 0 ? plantLine(PL[selPlant]) : 'Pick a plant, then tap or drag over free soil.') + '</div><div class="tray">';
-      for (const p of PL) { const u = S.unlocked(g, p); h += '<button class="btn' + (selPlant === p.i ? ' on' : '') + (u ? ' lock' : '') + '" data-p="' + p.i + '"><span class="sw" style="background:' + p.col + '"></span>' + p.n + '<small>' + (u ? '\u{1F512}' : p.cost + ' coins') + '</small></button>'; }
+      h = '<div class="tray">';
+      for (const [name, fn] of [['Flowers', p => p.k === 'f' && !p.rare], ['Bushes', p => p.k === 'b' && !p.rare], ['Trees', p => p.k === 't'], ['Rare', p => p.rare]]) {
+        const list = PL.filter(fn).map(p => ({ p, u: S.unlocked(g, p) })).sort((a, b) => (a.u ? 1 : 0) - (b.u ? 1 : 0) || a.p.cost - b.p.cost); if (!list.length) continue;
+        h += '<span class="grp">' + name + '</span>';
+        for (const { p, u } of list) h += '<button class="btn' + (selPlant === p.i ? ' on' : '') + (u ? ' lock' : '') + '" data-p="' + p.i + '"><img data-ic="p' + p.i + '" alt=""><span class="nm">' + p.n + '</span><small' + (!u && g.coins < p.cost ? ' class="no"' : '') + '>' + (u ? '\u{1F512} ' + shortWhy(u) : p.cost + ' coins') + '</small></button>';
+      }
       h += '</div>';
-    } else if (tool === 'design') {
-      h = '<div class="info" id="inf">' + (dsub === 'move' ? (moveFrom != null ? 'Now tap the new place.' : 'Moving is free. Tap a plant, then its new place.') : dsub === 'remove' ? 'Tap a plant, building or path to remove it (you get half the price back).' : 'Tap free soil to lay a path (' + S.PATH_COST + ' coins), tap a path to take it up.') + '</div><div class="row">' +
-        ['move', 'remove', 'path'].map(k => '<button class="btn' + (dsub === k ? ' on' : '') + '" data-d="' + k + '">' + { move: 'Move', remove: 'Remove', path: 'Path' }[k] + '</button>').join('') + '</div>';
     } else if (tool === 'build') {
-      h = '<div class="info" id="inf">' + (selBuild > 0 ? 'Tap free soil to build. ' + {1:'A pond keeps drought away and the lotus needs it.',2:'A pavilion adds points at the contest.',3:'A greenhouse shelters plants from frost and opens the rare plants.'}[selBuild] : 'A dog keeps moles away and sniffs out the night visitor.') + '</div><div class="row">';
-      for (const k of [1, 2, 3]) { const s = S.STRUCT[k], lock = S.week(g) < s.wk || S.hasStruct(g, k); h += '<button class="btn' + (selBuild === k ? ' on' : '') + (lock ? ' lock' : '') + '" data-b="' + k + '">' + s.n + '<small>' + (S.hasStruct(g, k) ? 'built' : S.week(g) < s.wk ? 'week ' + s.wk : s.cost + ' coins') + '</small></button>'; }
-      h += '<button class="btn' + (g.dog || S.week(g) < S.DOG.wk ? ' lock' : '') + '" data-b="0">Dog<small>' + (g.dog ? 'yours' : S.week(g) < S.DOG.wk ? 'week ' + S.DOG.wk : S.DOG.cost + ' coins') + '</small></button></div>';
-    }
+      h = '<div class="tray">';
+      const items = [['path', 'Path', S.PATH_COST + ' coins', '', selBuild === 'path']];
+      for (const k of [1, 2, 3]) { const s = S.STRUCT[k], have = S.hasStruct(g, k), lock = S.week(g) < s.wk; items.push([k, s.n, have ? 'built' : lock ? '\u{1F512} week ' + s.wk : s.cost + ' coins', have || lock ? 'lock' : '', selBuild === k, !have && !lock && g.coins < s.cost]); }
+      items.push(['dog', 'Dog', g.dog ? 'yours' : S.week(g) < S.DOG.wk ? '\u{1F512} week ' + S.DOG.wk : S.DOG.cost + ' coins', g.dog || S.week(g) < S.DOG.wk ? 'lock' : '', false, !g.dog && S.week(g) >= S.DOG.wk && g.coins < S.DOG.cost]);
+      for (const [id, n, sub, cls, on, poor] of items) h += '<button class="btn' + (on ? ' on' : '') + (cls ? ' ' + cls : '') + '" data-b="' + id + '"><img data-ic="s' + id + '" alt=""><span class="nm">' + n + '</span><small' + (poor ? ' class="no"' : '') + '>' + sub + '</small></button>';
+      h += '</div>';
+    } else h = '<div class="hint" style="color:var(--muted);font-size:12px;text-align:center;padding:0 6px">Weeds pay notebook pages, ripe plants pay coins, thirsty ones need a pour. The garden keeps growing while you are away.</div>';
+    h += '|' + selTile;
     if (h === lastCtx) return; lastCtx = h;
-    const tr = el.querySelector('.tray'), sl = tr ? tr.scrollLeft : 0;
-    el.innerHTML = h;
+    const tr = el.querySelector('.tray'), sl = tr ? tr.scrollLeft : lastCtxScroll; lastCtxScroll = sl;
+    el.innerHTML = h.replace(/\|-?\d+$/, '');
+    for (const im of el.querySelectorAll('img[data-ic]')) { const id = im.dataset.ic; im.src = id[0] === 'p' ? Art.icon(+id.slice(1), 44) : Art.structIcon(id.slice(1) === 'path' || id.slice(1) === 'dog' ? id.slice(1) : +id.slice(1), 44); }
     const tr2 = el.querySelector('.tray'); if (tr2) tr2.scrollLeft = sl;
-    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = PL[+b.dataset.p], u = S.unlocked(g, p); if (u) toast(u); selPlant = p.i; refreshCtx(); });
-    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { dsub = b.dataset.d; moveFrom = null; refreshCtx(); });
-    el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = +b.dataset.b; if (k === 0) { doAct({ t: 'dog' }); return; } selBuild = k; const s = S.STRUCT[k]; if (S.week(g) < s.wk) toast(s.n + ' opens in week ' + s.wk); refreshCtx(); });
-    const wa = $('wAll'); if (wa) wa.onclick = () => doAct({ t: 'waterall' });
-    const ha = $('hAll'); if (ha) ha.onclick = () => { const before = g.coins; if (doAct({ t: 'harvestall' })) toast('+' + Math.round(g.coins - before) + ' coins'); };
+    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+      const p = PL[+b.dataset.p], u = S.unlocked(g, p); if (u) { toast(u); return; }
+      if (selPlant === p.i) selPlant = -1;
+      else { selPlant = p.i; if (selTile >= 0 && kindOf(selTile) === 'empty') plantAt(selTile, false); }
+      refreshUI();
+    });
+    el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
+      const k = b.dataset.b;
+      if (k === 'dog') { if (doAct({ t: 'dog' })) { Art.fx('pop', CW * .5, CH - T * .6); toast('Woof! The dog guards the garden.'); } return; }
+      const key = k === 'path' ? 'path' : +k; if (key !== 'path') { const s = S.STRUCT[key]; if (S.week(g) < s.wk) { toast(s.n + ' opens in week ' + s.wk); return; } if (S.hasStruct(g, key)) { toast('You have a ' + s.id + ' already'); return; } }
+      selBuild = selBuild === key ? 0 : key; refreshUI();
+    });
+    el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+      const c = b.dataset.c;
+      if (c === 'cancel') { moveFrom = null; }
+      else if (c === 'done') { selTile = -1; sureRemove = 0; }
+      else if (c === 'move') { if (kindOf(selTile) !== 'plant') { toast('Only plants can be moved'); return; } moveFrom = selTile; }
+      else if (c === 'remove') {
+        if (!sureRemove) { sureRemove = 1; clearTimeout(sureT); sureT = setTimeout(() => { sureRemove = 0; refreshCtx(); }, 3000); refreshCtx(); return; }
+        sureRemove = 0; const i = selTile, [px, py] = tilePx(i), before = g.coins;
+        if (doAct({ t: 'remove', x: i % W, y: Math.floor(i / W) })) { Art.fx('dust', px, py); toast('+' + Math.round(g.coins - before) + ' coins back'); selTile = -1; }
+      }
+      refreshUI();
+    });
   }
-  const plantLine = p => '<b>' + p.n + '</b>: ' + (p.h === 1 ? 'low' : p.h === 2 ? 'medium' : 'tall') + ', grows in ' + hm(p.gt) + ', pays ' + p.yv + ' coin' + (p.yv > 1 ? 's' : '') + ' every ' + hm(Math.floor(p.ye)) + '. ' + (S.unlocked(g, p) ? S.unlocked(g, p) + '.' : '');
+  let sureRemove = 0, sureT = 0;
+  function removeGain(i) { const k = kindOf(i); return k === 'plant' ? '+' + Math.floor(PL[S.plantAt(g, i).t].cost / 2) + ' coins' : k === 'struct' ? '+' + Math.floor(S.STRUCT[g.sv[i]].cost / 2) + ' coins' : '+1 coin'; }
+
+  // ---------- quick buttons on the board ----------
+  function waterCount() { let n = 0; for (const p of g.pl) if (needsWater(p)) n++; return n; }
+  function harvestSum() { let s = 0; for (const p of g.pl) s += p.yd * PL[p.t].yv; return s; }
+  function updFabs() {
+    const wn = waterCount(), hs = harvestSum(), fw = $('fabW'), fh = $('fabH');
+    fw.classList.toggle('off', wn === 0); fw.querySelector('i').textContent = wn; fh.classList.toggle('off', hs === 0); fh.querySelector('i').textContent = hs;
+  }
+  $('fabW').onclick = () => {
+    const ps = g.pl.filter(needsWater).slice(0, g.pours); if (!doAct({ t: 'waterall' })) return;
+    for (const p of ps) { const [px, py] = tilePx(p.y * W + p.x); Art.fx('drop', px, py); }
+    toast('Watered ' + ps.length + (ps.length === 1 ? ' plant' : ' plants')); refreshInfo(true);
+  };
+  $('fabH').onclick = () => {
+    const ps = g.pl.filter(p => p.yd > 0).map(p => [p.x, p.y, p.yd * PL[p.t].yv]); if (!doAct({ t: 'harvestall' })) return;
+    for (const [x, y, v] of ps) { const [px, py] = tilePx(y * W + x); Art.fx('coin', px, py - T * .3, '+' + v); }
+    refreshInfo(true);
+  };
+  $('score').onclick = () => { if (!rep) openJudge(); };
 
   // ---------- input ----------
-  let down = false, lastTile = -1;
-  function tileAt(ev) {
-    const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * (CW / r.width), y = (ev.clientY - r.top - OY * (r.height / CH)) * (CH / r.height);
-    const tx = Math.floor(x / T), ty = Math.floor((y - 0) / TH);
-    if (tx < 0 || ty < 0 || tx >= W || ty >= H) return -1; return ty * W + tx;
-  }
+  const plantAt = (i, drag) => {
+    const x = i % W, y = Math.floor(i / W), e = S.act(g, { t: 'plant', p: selPlant, x, y }), [px, py] = tilePx(i);
+    if (e) { if (!drag || /^Costs|^Opens|^Plant it|^Found|^Needs/.test(e)) toast(e); return false; }
+    saveT = 1; Art.fx('spark', px, py + TH * .2); selTile = -1; refreshCtx(); return true;
+  };
   function tapTile(i, drag) {
     if (!g || rep || i < 0) return;
-    const x = i % W, y = Math.floor(i / W);
-    if (tool === 'tend') {
-      selTile = i;
-      if (g.ground[i] === 0) { if (!drag) { if (S.week(g) < S.ZONE_WEEK(y)) toast('This part of the garden opens in week ' + S.ZONE_WEEK(y)); else { const c = S.clearCost(g); if (doAct({ t: 'clear', x, y })) toast('Cleared for ' + c + ' coins'); } } }
-      else if (g.deco[i]) { const had = g.pages; doAct({ t: 'weed', x, y }); if (g.pages > had) pageFound(); }
-      else { const p = S.plantAt(g, i), d = p && PL[p.t];
-        if (p && (p.w || (p.g < d.gt && p.wet <= d.wet / 2))) doAct({ t: 'water', x, y });
-        else if (p && p.yd > 0) { const b = g.coins; if (doAct({ t: 'harvest', x, y })) toast('+' + Math.round(g.coins - b) + ' coins'); } }
-      const inf = $('inf'); if (inf) inf.innerHTML = info(i);
-    } else if (tool === 'plant') {
-      if (selPlant < 0) return; if (!drag || g.at[i] < 0) { const e = S.act(g, { t: 'plant', p: selPlant, x, y }); if (e) { if (!drag || (e !== 'Occupied' && e !== 'Clear it first' && e !== 'Still overgrown' && e !== 'That is a path')) toast(e); } else saveT = 1; }
-    } else if (tool === 'design') {
-      if (drag) return;
-      if (dsub === 'move') {
-        if (moveFrom == null) { if (g.at[i] >= 0) { moveFrom = i; refreshCtx(); } else toast('Tap a plant first'); }
-        else if (i === moveFrom) { moveFrom = null; refreshCtx(); }
-        else { if (g.at[i] >= 0) { moveFrom = i; return; } if (doAct({ t: 'move', fx: moveFrom % W, fy: Math.floor(moveFrom / W), x, y })) moveFrom = null; refreshCtx(); }
-      } else if (dsub === 'remove') doAct({ t: 'remove', x, y });
-      else doAct({ t: 'path', x, y });
-    } else if (tool === 'build') { if (!drag && selBuild > 0) doAct({ t: 'build', b: selBuild, x, y }); }
+    const x = i % W, y = Math.floor(i / W), k = kindOf(i), [px, py] = tilePx(i);
+    if (k === 'jungle') {
+      if (drag) return; selTile = -1;
+      if (S.week(g) < S.ZONE_WEEK(y)) toast('This part of the garden opens in week ' + S.ZONE_WEEK(y));
+      else { const c = S.clearCost(g), had = g.pages; if (doAct({ t: 'clear', x, y })) { Art.fx('dust', px, py); toast('Cleared for ' + c + ' coins'); if (g.pages > had) pageFound(); } }
+    } else if (k === 'deco') {
+      selTile = -1; const had = g.pages; if (doAct({ t: 'weed', x, y })) { Art.fx('leaf', px, py); if (g.pages > had) pageFound(); }
+    } else if (k === 'plant') {
+      const p = S.plantAt(g, i), d = PL[p.t];
+      if (moveFrom != null) { if (!drag) { moveFrom = i === moveFrom ? null : i; refreshUI(); } return; }
+      if (needsWater(p)) { selTile = i; if (doAct({ t: 'water', x, y })) Art.fx('drop', px, py); }
+      else if (p.yd > 0) { selTile = i; const v = p.yd * d.yv; if (doAct({ t: 'harvest', x, y })) Art.fx('coin', px, py - T * .3, '+' + v); }
+      else if (!drag) { selTile = selTile === i ? -1 : i; tool = 'plant'; refreshUI(); }
+      refreshInfo(true);
+    } else if (k === 'struct' || k === 'path') {
+      if (moveFrom != null) return;
+      if (tool === 'build' && selBuild === 'path' && k === 'path' && drag) return;
+      if (!drag) { selTile = selTile === i ? -1 : i; tool = 'plant'; refreshUI(); }
+    } else {   // free soil
+      if (moveFrom != null) { if (!drag) { const fx0 = moveFrom % W, fy0 = Math.floor(moveFrom / W); if (doAct({ t: 'move', fx: fx0, fy: fy0, x, y })) { Art.fx('spark', px, py + TH * .2); moveFrom = null; selTile = -1; refreshUI(); } } return; }
+      if (tool === 'plant' && selPlant >= 0) plantAt(i, drag);
+      else if (tool === 'build' && selBuild === 'path') { if (doAct({ t: 'path', x, y })) Art.fx('dust', px, py); }
+      else if (tool === 'build' && selBuild) { if (!drag && doAct({ t: 'build', b: selBuild, x, y })) { Art.fx('pop', px, py); selBuild = 0; refreshUI(); } }
+      else if (!drag) { selTile = i; refreshUI(); }
+    }
   }
-  cv.addEventListener('pointerdown', ev => { down = true; lastTile = tileAt(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) {} tapTile(lastTile, false); });
-  cv.addEventListener('pointermove', ev => { if (!down) return; const i = tileAt(ev); if (i !== lastTile && i >= 0) { lastTile = i; if (tool === 'tend' || tool === 'plant') tapTile(i, true); } });
-  const up = () => { down = false; lastTile = -1; };
+  const cpt = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * (CW / r.width), (ev.clientY - r.top) * (CH / r.height)]; };
+  function tileAt(ev) {
+    const [x0, y0] = cpt(ev), x = x0 - MX, y = y0 - OY, tx = Math.floor(x / T), ty = Math.floor(y / TH);
+    if (x < 0 || y < 0 || tx >= W || ty >= H) return -1; return ty * W + tx;
+  }
+  let ptr = null, dragState = null, hover = -1;
+  cv.addEventListener('pointerdown', ev => {
+    if (!g || rep) return; const i = tileAt(ev), [x, y] = cpt(ev);
+    ptr = { from: i, last: i, defer: false, active: false, x0: x, y0: y }; try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+    if (i < 0) return;
+    if (kindOf(i) === 'plant' && moveFrom == null) ptr.defer = true; else tapTile(i, false);
+  });
+  cv.addEventListener('pointermove', ev => {
+    const i = tileAt(ev), [x, y] = cpt(ev);
+    if (!ptr) { if (ev.pointerType === 'mouse') hover = i; return; }
+    if (ptr.defer) {
+      if (!ptr.active && (i !== ptr.from || Math.hypot(x - ptr.x0, y - ptr.y0) > T * .35) && Math.hypot(x - ptr.x0, y - ptr.y0) > T * .25) { ptr.active = true; selTile = -1; refreshInfo(true); }
+      if (ptr.active) dragState = { from: ptr.from, x, y, to: i >= 0 && i !== ptr.from ? i : -1, ok: i >= 0 && kindOf(i) === 'empty', active: true };
+    } else if (i !== ptr.last && i >= 0) { ptr.last = i; tapTile(i, true); }
+  });
+  const up = ev => {
+    if (!ptr) return; const p = ptr; ptr = null; dragState = null;
+    if (ev && ev.type === 'pointercancel') return;
+    if (p.defer) {
+      if (!p.active) { tapTile(p.from, false); return; }
+      const i = tileAt(ev); if (i < 0 || i === p.from) return;
+      if (kindOf(i) !== 'empty') { toast('Not there: that place is taken'); return; }
+      const [px, py] = tilePx(i);
+      if (doAct({ t: 'move', fx: p.from % W, fy: Math.floor(p.from / W), x: i % W, y: Math.floor(i / W) })) { Art.fx('spark', px, py + TH * .2); selTile = -1; refreshUI(); }
+    }
+  };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { hover = -1; });
 
   // ---------- sheets ----------
   function openSheet(html) { $('sheetIn').innerHTML = html + '<button class="btn go" id="shClose">Back to the garden</button>'; $('sheet').style.display = 'block'; setPause('sheet', true); $('shClose').onclick = closeSheet; $('sheet').scrollTop = 0; }
@@ -386,14 +509,14 @@
     g = rep.r.g; acc = 0; selTile = -1; moveFrom = null;
     GameUI.close(); closeSheetQuiet();
     pauseBy.menu = false; setPause('hidden', document.hidden);
-    $('panel').style.display = 'none'; rbar.style.display = 'grid'; $('rtag').style.display = 'block';
+    $('panel').style.display = 'none'; $('fabs').style.display = 'none'; rbar.style.display = 'grid'; $('rtag').style.display = 'block';
     for (const b of rbar.querySelectorAll('.sp')) b.classList.toggle('on', b.dataset.s === '60');
     updReplayUi();
   }
   function closeSheetQuiet() { $('sheet').style.display = 'none'; pauseBy.sheet = false; setPause('sheet', false); }
   function exitReplay() {
     if (!rep) return; g = liveG; liveG = null; rep = null; acc = 0;
-    $('panel').style.display = ''; rbar.style.display = 'none'; $('rtag').style.display = 'none';
+    $('panel').style.display = ''; $('fabs').style.display = ''; rbar.style.display = 'none'; $('rtag').style.display = 'none';
     refreshUI(); GameUI.open('main');
   }
   const updReplayUi = () => { rPlay.innerHTML = rep && rep.playing ? '&#10074;&#10074;' : '&#9654;'; rTime.textContent = rep ? 'Day ' + (S.day(g) + 1) + ' / ' + Math.ceil(rep.rp.end / 1440) : ''; };
@@ -401,109 +524,30 @@
   for (const b of rbar.querySelectorAll('.sp')) b.onclick = () => { if (!rep) return; rep.speed = +b.dataset.s; for (const o of rbar.querySelectorAll('.sp')) o.classList.toggle('on', o === b); };
   $('rExit').onclick = exitReplay;
 
-  // ---------- drawing (3/4 view: flat board squashed to sin 55, plants stand up and are sorted on their foot point) ----------
-  const SEASON_TINT = ['rgba(120,255,140,.05)', 'rgba(255,230,90,.06)', 'rgba(255,140,40,.12)', 'rgba(190,225,255,.18)'];
-  const GROUND = [['#6aa84f', '#62a049'], ['#8bc34a', '#7db444'], ['#c9a45a', '#bd9850'], ['#cfd8dc', '#c3cdd2']];
-  function shade(hex, f) { const n = parseInt(hex.slice(1), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255, m = v => Math.max(0, Math.min(255, Math.round(v * f))); return 'rgb(' + m(r) + ',' + m(gg) + ',' + m(b) + ')'; }
-  const grey = (hex, wilt) => wilt ? shade(hex, .55).replace(/rgb\((\d+),(\d+),(\d+)\)/, (m, r, gg, b) => { const a = Math.round((+r + +gg + +b) / 3); return 'rgb(' + Math.round((+r + a) / 2 + 20) + ',' + Math.round((+gg + a) / 2 + 10) + ',' + Math.round((+b + a) / 2) + ')'; }) : hex;
-  function circ(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, Math.max(0.5, r), 0, 6.2832); c.fill(); }
-  function ell(c, x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 6.2832); c.fill(); }
-  function drawPlant(c, p, fx, fy) {   // fx, fy: foot point in px
-    const d = PL[p.t], grow = Math.min(1, 0.3 + 0.7 * p.g / d.gt), wl = !!p.w, K = T / 36, col = wl ? grey(d.col, 1) : d.col;
-    const lean = wl ? 0.12 * T : 0, sc = wl ? 0.75 : 1;
-    ell(c, fx, fy, T * 0.26 * grow, T * 0.08 * grow, 'rgba(0,0,0,.22)');
-    const green = wl ? '#8a8a55' : '#3f8f3a', lg = wl ? '#9a9a60' : '#58b04c';
-    if (d.k === 'f') {
-      const hgt = (d.h === 2 ? 0.95 : 0.55) * T * grow * sc;
-      c.strokeStyle = green; c.lineWidth = Math.max(1.5, 2 * K); c.beginPath(); c.moveTo(fx, fy); c.quadraticCurveTo(fx + lean * .3, fy - hgt * .5, fx + lean, fy - hgt); c.stroke();
-      ell(c, fx - T * .1, fy - hgt * .35, T * .09 * grow, T * .04 * grow, lg); ell(c, fx + T * .1, fy - hgt * .5, T * .09 * grow, T * .04 * grow, lg);
-      const r = T * (d.h === 2 ? 0.2 : 0.12) * grow, hx = fx + lean, hy = fy - hgt;
-      if (d.id === 'sunflower') { for (let k = 0; k < 10; k++) { const a = k * .628; circ(c, hx + Math.cos(a) * r * 1.1, hy + Math.sin(a) * r * 1.1, r * .5, col); } circ(c, hx, hy, r * .8, wl ? '#6b5a3a' : '#5b3a1a'); }
-      else if (d.id === 'daisy') { for (let k = 0; k < 8; k++) { const a = k * .785; circ(c, hx + Math.cos(a) * r, hy + Math.sin(a) * r, r * .5, col); } circ(c, hx, hy, r * .55, wl ? '#a08a40' : '#f2c500'); }
-      else if (d.id === 'tulip' || d.id === 'poppy') { ell(c, hx, hy, r * 1.1, r * 1.2, col); circ(c, hx, hy - r * .1, r * .45, shade(d.col, .8)); }
-      else if (d.id === 'lotus') { ell(c, hx, hy + r * .5, r * 1.8, r * .6, wl ? '#6a7a45' : '#3f9a52'); for (let k = -1; k <= 1; k++) ell(c, hx + k * r * .6, hy - r * .1, r * .45, r * .9, col); }
-      else if (d.id === 'orchid') { for (let k = 0; k < 5; k++) { const a = k * 1.256 - 1.57; circ(c, hx + Math.cos(a) * r, hy + Math.sin(a) * r, r * .6, col); } circ(c, hx, hy, r * .5, wl ? '#a0a0a0' : '#fff2fb'); }
-      else { for (let k = 0; k < 5; k++) { const a = k * 1.256; circ(c, hx + Math.cos(a) * r * .8, hy + Math.sin(a) * r * .8, r * .55, col); } circ(c, hx, hy, r * .5, wl ? '#a08a40' : '#ffd23f'); }
-    } else if (d.k === 'b') {
-      const r = T * 0.34 * grow * sc, by = fy - r * .6;
-      circ(c, fx - r * .55, by + r * .2, r * .75, shade(wl ? '#8a8a55' : '#3f8f3a', .9)); circ(c, fx + r * .55, by + r * .2, r * .75, shade(wl ? '#8a8a55' : '#3f8f3a', .9)); circ(c, fx, by - r * .2, r * .9, wl ? '#99995f' : '#4aa244');
-      if (d.hue >= 0 || d.hue === -2) for (let k = 0; k < 9; k++) { const a = k * 2.4, rr = r * (.3 + (k % 3) * .22); circ(c, fx + Math.cos(a) * rr * 1.1, by - r * .15 + Math.sin(a) * rr * .8, r * .17, col); }
-      if (d.id === 'boxwood') { c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.arc(fx, by - r * .2, r * .9, 3.3, 6.1); c.fill(); }
-    } else {
-      const grow3 = grow, tw = T * .1 * grow3, th = T * .75 * grow3 * sc, cr = T * .5 * grow3 * sc;
-      c.fillStyle = d.id === 'birch' ? '#efeee8' : wl ? '#6b5a3a' : '#6b4a2a'; c.fillRect(fx - tw / 2, fy - th, tw, th);
-      if (d.id === 'birch') { c.fillStyle = '#333'; for (let k = 1; k < 4; k++) c.fillRect(fx - tw / 2, fy - th * k / 4, tw * .6, 1.5); }
-      const cy = fy - th - cr * .55, base = d.id === 'birch' ? '#6dbb5a' : d.id === 'oak' ? '#3c6e2f' : col;
-      const cc = wl ? grey(base, 1) : base;
-      circ(c, fx - cr * .65, cy + cr * .35, cr * .72, shade(cc.startsWith('#') ? cc : '#808080', .85)); circ(c, fx + cr * .65, cy + cr * .35, cr * .72, shade(cc.startsWith('#') ? cc : '#808080', .85)); circ(c, fx, cy, cr, cc);
-      circ(c, fx - cr * .3, cy - cr * .3, cr * .4, shade(cc.startsWith('#') ? cc : '#909090', 1.12));
-      if (d.id === 'cherry') for (let k = 0; k < 6; k++) circ(c, fx + Math.cos(k * 1.05) * cr * .8, cy + Math.sin(k * 1.05) * cr * .6, cr * .1, '#fff');
-    }
-    if (p.w) { c.fillStyle = '#ff8a80'; c.font = '700 ' + Math.floor(T * .3) + 'px system-ui'; c.textAlign = 'center'; c.fillText('!', fx + T * .25, fy - T * .55); }
-    else if (p.g < d.gt && p.wet <= d.wet / 2) { const dx = fx + T * .28, dy = fy - T * .6, r = T * .09; c.fillStyle = '#5bb8ff'; c.beginPath(); c.moveTo(dx, dy - r * 1.8); c.quadraticCurveTo(dx + r * 1.3, dy, dx, dy + r); c.quadraticCurveTo(dx - r * 1.3, dy, dx, dy - r * 1.8); c.fill(); }
-    else if (p.yd > 0) { circ(c, fx + T * .28, fy - T * (d.k === 't' ? 1.2 : .7), T * .14, '#fbbf24'); c.fillStyle = '#7a4b00'; c.font = '700 ' + Math.floor(T * .2) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.yd, fx + T * .28, fy - T * (d.k === 't' ? 1.2 : .7)); c.textBaseline = 'alphabetic'; }
-  }
-  function drawTile(c, x, y, i) {
-    const px = x * T, py = y * TH + OY, sea = S.season(S.week(g)), gd = g.ground[i];
-    if (gd === 0) {
-      c.fillStyle = '#2f5a2a'; c.fillRect(px, py, T, TH);
-      for (let k = 0; k < 5; k++) { const a = (x * 7 + y * 13 + k * 5) % 11 / 11; circ(c, px + T * (.15 + a * .7), py + TH * (.2 + ((k * 37 + x * 3) % 7) / 9), T * .17, k % 2 ? '#3d7336' : '#356a30'); }
-      c.strokeStyle = '#244b22'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px + T * .2, py + TH * .8); c.quadraticCurveTo(px + T * .5, py + TH * .3, px + T * .85, py + TH * .6); c.stroke();
-      if (S.week(g) < S.ZONE_WEEK(y)) { c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(px, py, T, TH); c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '700 ' + Math.floor(T * .3) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('W' + S.ZONE_WEEK(y), px + T / 2, py + TH / 2); c.textBaseline = 'alphabetic'; }
-      return;
-    }
-    c.fillStyle = gd === 2 ? '#c8bfa8' : GROUND[sea][(x + y) & 1]; c.fillRect(px, py, T, TH);
-    if (gd === 2) { c.strokeStyle = '#a89f88'; c.lineWidth = 1; c.strokeRect(px + 1.5, py + 1.5, T - 3, TH - 3); circ(c, px + T * .3, py + TH * .35, 1.5, '#a89f88'); circ(c, px + T * .7, py + TH * .65, 1.5, '#a89f88'); }
-    const d = g.deco[i], cx = px + T / 2, cy = py + TH * .62;
-    if (d === 1) for (let k = 0; k < 5; k++) { c.strokeStyle = k % 2 ? '#3d7a2a' : '#2f6a22'; c.lineWidth = 2; c.beginPath(); const bx = cx + (k - 2) * T * .1; c.moveTo(bx, cy + TH * .1); c.lineTo(bx + (k - 2) * T * .04, cy - T * (.18 + (k % 3) * .06)); c.stroke(); }
-    else if (d === 2) for (let k = 0; k < 4; k++) ell(c, cx + (k - 1.5) * T * .17, cy + ((k * 5) % 3 - 1) * TH * .12, T * .09, T * .05, k % 2 ? '#d9822b' : '#b5651d');
-    else if (d === 3) { ell(c, cx, cy, T * .22, TH * .16, '#3b2a1a'); ell(c, cx, cy - 1, T * .16, TH * .1, '#241a10'); }
-    else if (d === 4) { ell(c, cx - T * .15, cy, T * .08, T * .05, '#5a4630'); ell(c, cx + T * .12, cy - TH * .18, T * .08, T * .05, '#5a4630'); c.fillStyle = '#ff8a80'; c.font = '700 ' + Math.floor(T * .3) + 'px system-ui'; c.textAlign = 'center'; c.fillText('?', cx, cy - TH * .25); }
-  }
-  function drawStruct(c, x, y, k) {
-    const px = x * T, fy = y * TH + OY + TH * .92, cx = px + T / 2;
-    if (k === 1) { ell(c, cx, fy - TH * .4, T * .46, TH * .4, '#7a6a52'); ell(c, cx, fy - TH * .42, T * .4, TH * .34, '#3a8fd6'); ell(c, cx - T * .1, fy - TH * .46, T * .12, TH * .06, 'rgba(255,255,255,.5)'); ell(c, cx + T * .12, fy - TH * .36, T * .08, TH * .04, 'rgba(255,255,255,.4)'); }
-    else if (k === 2) { c.fillStyle = '#d8c9a4'; c.fillRect(cx - T * .32, fy - T * .55, T * .08, T * .55); c.fillRect(cx + T * .24, fy - T * .55, T * .08, T * .55); c.fillStyle = '#8b3a2a'; c.beginPath(); c.moveTo(cx - T * .46, fy - T * .5); c.lineTo(cx, fy - T * .95); c.lineTo(cx + T * .46, fy - T * .5); c.closePath(); c.fill(); }
-    else if (k === 3) { c.fillStyle = 'rgba(190,235,245,.55)'; c.fillRect(cx - T * .42, fy - T * .5, T * .84, T * .5); c.strokeStyle = '#e8f6fa'; c.lineWidth = 1.5; c.strokeRect(cx - T * .42, fy - T * .5, T * .84, T * .5); c.beginPath(); c.moveTo(cx - T * .42, fy - T * .5); c.lineTo(cx, fy - T * .85); c.lineTo(cx + T * .42, fy - T * .5); c.closePath(); c.fillStyle = 'rgba(210,240,250,.6)'; c.fill(); c.stroke(); circ(c, cx, fy - T * .2, T * .1, '#58b04c'); }
-  }
-  function drawHouse(c) {
-    const top = H * TH + OY, hh = CH - top;
-    c.fillStyle = GROUND[S.season(S.week(g))][0]; c.fillRect(0, top, CW, hh);
-    c.fillStyle = '#d9cdb4'; c.fillRect(CW * .1, top + hh * .15, CW * .8, hh * .85);
-    c.fillStyle = '#a0522d'; c.beginPath(); c.moveTo(CW * .06, top + hh * .2); c.lineTo(CW * .5, top - hh * .15); c.lineTo(CW * .94, top + hh * .2); c.closePath(); c.fill();
-    c.fillStyle = '#5b3a1a'; c.fillRect(CW * .45, top + hh * .42, CW * .1, hh * .58);
-    for (const f of [.2, .72]) { c.fillStyle = '#9ec9e8'; c.fillRect(CW * f, top + hh * .4, CW * .08, hh * .3); }
+  // ---------- drawing (art.js) ----------
+  let clockT = 0;
+  function ghostInfo() {
+    if (!g || hover < 0 || rep || ptr || kindOf(hover) !== 'empty') return null;
+    if (tool === 'plant' && selPlant >= 0) return { i: hover, plant: selPlant };
+    if (tool === 'build' && typeof selBuild === 'number' && selBuild > 0) return { i: hover, struct: selBuild };
+    return null;
   }
   function draw() {
     if (!g || !CW) return;
-    const c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, CW, CH); c.textAlign = 'center';
-    c.fillStyle = '#244b22'; c.fillRect(0, 0, CW, CH);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) drawTile(c, x, y, y * W + x);
-    // objects sorted by foot point (y); the sorting key is the tile row, then x
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x, fy = y * TH + OY + TH * .9, fx = x * T + T / 2;
-      if (g.sv[i]) drawStruct(c, x, y, g.sv[i]);
-      const p = S.plantAt(g, i); if (p) drawPlant(c, p, fx, fy);
-    }
-    drawHouse(c);
-    if (g.dog) { const dx = (g.tick % 700) / 700; const px = CW * (.1 + .8 * (dx < .5 ? dx * 2 : 2 - dx * 2)); ell(c, px, CH - T * .35, T * .22, T * .12, '#b5793a'); circ(c, px + T * .2, CH - T * .45, T * .1, '#b5793a'); }
-    c.fillStyle = SEASON_TINT[S.season(S.week(g))]; c.fillRect(0, 0, CW, CH);
-    if (selTile >= 0 && tool === 'tend') { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.strokeRect((selTile % W) * T + 1, Math.floor(selTile / W) * TH + OY + 1, T - 2, TH - 2); }
-    if (moveFrom != null && tool === 'design') { c.strokeStyle = '#fbbf24'; c.lineWidth = 2.5; c.strokeRect((moveFrom % W) * T + 1, Math.floor(moveFrom / W) * TH + OY + 1, T - 2, TH - 2); }
-    if (g.droughtUntil > g.tick && !S.hasStruct(g, 1)) { c.fillStyle = 'rgba(255,200,60,.12)'; c.fillRect(0, 0, CW, CH); }
-    const wl = S.warnings(g).filter(e => e.k === 'storm' && e.in < 120);
-    if (wl.length) { c.fillStyle = 'rgba(30,40,70,.25)'; c.fillRect(0, 0, CW, CH); }
+    Art.drawScene(ctx, g, { time: clockT, sel: rep ? -1 : selTile, moveFrom: rep ? null : moveFrom, drag: dragState, ghost: ghostInfo() });
   }
 
   // ---------- main loop ----------
-  let last = 0, away = null;
+  let last = 0, away = null, infoAcc = 1, lastScore = -1;
   function frame(ts) {
     GameUI.raf(frame);
-    const dt = Math.min(0.5, (ts - last) / 1000 || 0); last = ts;
+    const dt = Math.min(0.5, (ts - last) / 1000 || 0); last = ts; clockT = ts / 1000;
     advance(dt);
   }
   function snapshot() { let weeds = 0, wl = 0; for (let i = 0; i < S.N; i++) if (g.deco[i]) weeds++; for (const p of g.pl) if (p.w) wl++; return { weeds, wl, res: g.res.length, coins: g.coins }; }
   function advance(dt) {
+    Art.fxStep(dt);
+    infoAcc += dt; if (g && infoAcc > 0.25) { infoAcc = 0; updFabs(); refreshInfo(); const sc = S.judge(g).total; if (sc !== lastScore) { lastScore = sc; $('score').innerHTML = 'Score <b>' + sc + '</b>'; } }
     if (toastT > 0) { toastT -= dt * 1000; if (toastT <= 0) $('toast').style.display = 'none'; }
     if (g && !paused) {
       if (rep) {
@@ -531,14 +575,15 @@
     }
     banner(); draw();
   }
-  window.__game = () => g; window.__draw = draw; window.__sim = S; window.__act = a => { const e = S.act(g, a); refreshCtx(); return e; };
+  window.__drag = () => ({ dragState, ptr, hover }); window.__game = () => g; window.__draw = draw; window.__sim = S; window.__act = a => { const e = S.act(g, a); refreshCtx(); return e; };
   window.__tick = n => { for (let k = 0; k < n; k++) S.tick(g); banner(); draw(); refreshCtx(); drawTabs(); return g.tick; };
-  window.__tap = (x, y) => tapTile(y * W + x, false); window.__ui = o => { if (o.tool) { tool = o.tool; refreshUI(); } if (o.plant != null) { selPlant = o.plant; refreshCtx(); } return { tool, selPlant }; };
+  window.__tap = (x, y) => tapTile(y * W + x, false); window.__ui = o => { if (o.tool) { tool = o.tool; refreshUI(); } if (o.plant != null) { selPlant = o.plant; refreshUI(); } if (o.sel != null) { selTile = o.sel; refreshUI(); } return { tool, selPlant, selTile, selBuild, moveFrom }; };
   window.__setGame = x => { g = x; refreshUI(); }; window.__rep = () => rep; window.__startReplay = startReplay; window.__showEnd = showEnd; window.__open = openJudge; window.__result = resultSheet;
 
   // ---------- start ----------
+  Art.init(S);
   if (!load()) { g = S.newGame({ difficulty, pace, name: pname }); startMs = Date.now(); }
-  refreshUI(); banner();
+  resize(); refreshUI(); banner();
   GameUI.init({
     title: 'Cultivation Secrets', version: S.VERSION + ' · cultivation secrets', keyPrefix: 'cultivation-',
     replayHint: 'Paste a replay code (CU1.…)',
@@ -561,7 +606,8 @@
     beforeWipe: () => { try { localStorage.removeItem(SAVE); } catch (e) {} g = null; window.removeEventListener('pagehide', save); },
     onOpen: () => setPause('menu', true), onClose: () => setPause('menu', false)
   });
-  GameUI.open('main');
+  // a garden that is already running opens straight away (the menu is behind the button top left)
+  if (g.tick > 0 || g.log.length > 0) setPause('menu', false); else GameUI.open('main');
   GameUI.raf(frame);
 })();
 </script>
