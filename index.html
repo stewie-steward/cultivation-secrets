@@ -50,7 +50,8 @@
   .tray { align-items:stretch; height:74px; }
   .tray .grp { flex:none; writing-mode:vertical-rl; transform:rotate(180deg); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:center; padding:0 1px; }
   .tray .btn { height:74px; padding:2px 4px; gap:0; justify-content:flex-start; position:relative; }
-  .tray .btn img { width:44px; height:44px; display:block; pointer-events:none; }
+  .tray img[data-ic] { object-fit:contain; }
+  .btn img { width:44px; height:44px; display:block; pointer-events:none; }
   .tray .btn .nm { font-size:11px; line-height:1.1; }
   .tray .btn small { font-size:10px; }
   .tray .btn small.no { color:#ff9b8f; }
@@ -126,6 +127,8 @@
 <script src="ui.js"></script>
 <script src="sim.js"></script>
 <script src="art.js"></script>
+<script src="paint.js"></script>
+<script src="painted.js"></script>
 <script>
 (function () {
   const S = Sim, W = S.W, H = S.H, PL = S.PL;
@@ -582,6 +585,11 @@
 
   // ---------- start ----------
   Art.init(S);
+  // Art style (render only): painted (default) or classic.
+  let theme = store('cultivation-art') === 'classic' ? 'classic' : 'painted';
+  function setTheme(v) { theme = v === 'classic' ? 'classic' : 'painted'; store('cultivation-art', theme); Art.setSkin(theme === 'painted' ? Painted : null); if (theme === 'painted') Painted.load(); if (g) { lastCtx = ''; refreshUI(); draw(); } }
+  Art.setSkin(theme === 'painted' ? Painted : null); if (theme === 'painted') Painted.load();
+  let pics = 0; Paint.onLoad(() => { if (++pics === Painted.names.length && g) { lastCtx = ''; refreshUI(); draw(); } });   // swap the drawn tray icons for the pictures
   if (!load()) { g = S.newGame({ difficulty, pace, name: pname }); startMs = Date.now(); }
   resize(); refreshUI(); banner();
   GameUI.init({
@@ -595,7 +603,7 @@
       { id: 'pace', type: 'seg', label: 'Pace', hint: 'Real time: one garden minute per real minute, a week is a week, the garden grows while you are away (up to 3 days). Quick: one garden hour per second, the garden only runs while the page is open. Applies to the next garden.', def: 'real',
         options: [{ v: 'real', l: 'real time' }, { v: 'quick', l: 'quick' }], get: () => pace, set: v => { pace = v; store('cultivation-pace', v); } }
     ],
-    video: { label: 'Art style', def: 'classic', hint: 'Classic: the cottage garden.', styles: [{ v: 'classic', l: 'Classic' }, { v: 'zen', l: 'Zen', disabled: true }], get: () => 'classic', set: v => { store('cultivation-theme', v); } },
+    video: { label: 'Art style', def: 'painted', hint: 'Painted: clay-model garden. Classic: the drawn cottage garden.', styles: [{ v: 'painted', l: 'Painted' }, { v: 'classic', l: 'Classic' }, { v: 'zen', l: 'Zen', disabled: true }], get: () => theme, set: setTheme },
     canContinue: () => !!g && !rep && (g.tick > 0 || g.log.length > 0),
     cont: () => { refreshUI(); },
     play: () => { newGarden(); },

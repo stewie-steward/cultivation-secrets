@@ -4,6 +4,8 @@ A cozy garden game for the browser, built for phones (iPhone home-screen web app
 
 **Play:** https://stewie-steward.github.io/cultivation-secrets/
 
+**Art style:** Settings > Video: Painted (default) or Classic.
+
 ## How it works
 - **Time**: one garden minute is one real minute (pace "real time"). A week is a week. You check in two to six times a day for a few minutes; the garden keeps growing while you are away (up to 3 days at a time). A month of real time unlocks everything. Pace "quick" runs one garden hour per second while the page is open, to try the game out.
 - **Check-in**: one tap does the obvious thing. Tap weeds or leaves to pull them (drag to sweep a row), a thirsty plant to water it, a ripe plant to harvest it, jungle to clear it. The two round buttons on the board water or harvest everything at once. Pick a plant in the tray under the board and tap or drag over free soil to plant (tap a free tile first and then a plant works too). Drag a plant to move it (free), or tap it for Move and Remove. The Build tab lays paths (drag for a long one) and builds the pond, pavilion, greenhouse and the dog. The score chip top right is the live judging preview. A garden that is already running opens straight away, the menu is behind the button top left.

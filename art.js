@@ -5,7 +5,9 @@
 (function (root) {
   'use strict';
   const Art = {}, TAU = Math.PI * 2;
-  let S = null;
+  let S = null, skin = null;      // skin: an optional picture set that replaces the drawn ground, plants and buildings
+  Art.skin = null;
+  Art.setSkin = k => { Art.skin = k; iconCache.clear(); cache.clear(); gkey = ''; };
   const V = { T: 36, TH: 30, OY: 14, MX: 12, HH: 58, CW: 0, CH: 0, dpr: 1 };   // view, set by the page on every resize
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   // deterministic noise 0..1, so nothing flickers
@@ -99,6 +101,7 @@
   }
   const DIM = { f: [1.5, 1.7], b: [1.6, 1.4], t: [2.1, 2.7] };
   function sprite(d, f8, wl, v) {
+    if (skin) return skin.sprite(d, f8, wl, v, V);
     const T = V.T, dpr = V.dpr, key = d.i + '|' + f8 + '|' + (wl ? 1 : 0) + '|' + v + '|' + T + '|' + dpr;
     let s = cache.get(key); if (s) return s;
     if (cache.size > 140) cache.clear();
@@ -110,6 +113,7 @@
   const cache = new Map(), iconCache = new Map();
   // small picture of a plant for the plant tray (data url)
   Art.icon = function (i, px) {
+    if (Art.skin && Art.skin.ready()) return Art.skin.icon('plant', i);
     const key = i + '|' + px; let u = iconCache.get(key); if (u) return u;
     const d = S.PL[i], cv = document.createElement('canvas'), q = 2; cv.width = px * q; cv.height = px * q; const c = cv.getContext('2d'); c.scale(q, q);
     const T = px * (d.k === 't' ? .5 : d.k === 'b' ? .9 : .86); c.translate(px / 2, px * (d.k === 't' ? .94 : .9)); c.globalAlpha = 1;
@@ -117,6 +121,7 @@
     u = cv.toDataURL(); iconCache.set(key, u); return u;
   };
   Art.structIcon = function (k, px) {
+    if (Art.skin && Art.skin.ready()) { const u = Art.skin.icon('struct', k); if (u) return u; }
     const key = 's' + k + '|' + px; let u = iconCache.get(key); if (u) return u;
     const cv = document.createElement('canvas'), q = 2; cv.width = px * q; cv.height = px * q; const c = cv.getContext('2d'); c.scale(q, q);
     if (k === 'dog') drawDog(c, px / 2, px * .8, px * .9, 0, 1);
@@ -127,6 +132,7 @@
 
   // ---------- structures ----------
   function drawStruct(c, k, cx, fy, T, time) {
+    if (skin) return skin.struct(c, k, cx, fy, T, time);
     if (k === 1) {   // pond
       const rx = T * .5, ry = T * .3, cy = fy - ry * 1.05;
       ell(c, cx, cy + T * .04, rx * 1.06, ry * 1.1, 'rgba(0,0,0,.25)');
@@ -154,6 +160,7 @@
     }
   }
   function drawDog(c, x, y, s, time, dir) {
+    if (skin) return skin.dog(c, x, y, s, time, dir);
     c.save(); c.translate(x, y); c.scale(dir || 1, 1); const L = s * .3, bob = Math.sin(time * 9) * s * .02, leg = Math.sin(time * 9);
     ell(c, 0, s * .04, s * .3, s * .07, 'rgba(0,0,0,.22)');
     for (const [lx, ph] of [[-.2, 0], [-.1, Math.PI], [.14, Math.PI], [.24, 0]]) { c.strokeStyle = '#8a5a28'; c.lineWidth = s * .07; c.lineCap = 'round'; c.beginPath(); c.moveTo(lx * s, -s * .12 + bob); c.lineTo(lx * s + Math.sin(time * 9 + ph) * s * .05, 0); c.stroke(); }
@@ -185,6 +192,7 @@
     const T = V.T, TH = V.TH, OY = V.OY, MX = V.MX, HH = V.HH, CW = V.CW, CH = V.CH, W = S.W, Hh = S.H, sea = S.season(S.week(g)), wk = S.week(g);
     if (!gcv) gcv = document.createElement('canvas'); gcv.width = Math.ceil(CW * V.dpr); gcv.height = Math.ceil(CH * V.dpr);
     const c = gcv.getContext('2d'); c.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+    if (skin) return skin.ground(c, g, V, S, H);
     const bg = sea === 3 ? '#cfdde2' : sea === 2 ? '#8e8a3c' : '#4f9a3d'; c.fillStyle = bg; c.fillRect(0, 0, CW, CH);
     const X = x => MX + x * T, Y = y => OY + y * TH;
     // lawn pass (cleared tiles and paths)
@@ -303,7 +311,8 @@
   // opts: {time, sel, moveFrom, drag:{from,x,y,to,ok}, ghost:{i, kind, id}}
   Art.drawScene = function (c, g, o) {
     o = o || {}; const time = o.time || 0, T = V.T, TH = V.TH, OY = V.OY, MX = V.MX, W = S.W, Hh = S.H, CW = V.CW, CH = V.CH, sea = S.season(S.week(g));
-    const key = groundKey(g); if (key !== gkey || !gcv) { renderGround(g); gkey = key; }
+    skin = Art.skin && Art.skin.ready() ? Art.skin : null;
+    const key = groundKey(g) + (skin ? 'P' : 'C'); if (key !== gkey || !gcv) { renderGround(g); gkey = key; }
     c.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); c.clearRect(0, 0, CW, CH); c.drawImage(gcv, 0, 0, CW, CH);
     const sel = o.sel, wx = weatherAt(g);
     // selection ring under the plants
