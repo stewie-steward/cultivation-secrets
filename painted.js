@@ -21,16 +21,16 @@
     night: '20,30,80', season: ['rgba(255,240,200,0)', 'rgba(255,226,120,.05)', 'rgba(255,150,50,.10)', 'rgba(200,228,255,.16)']
   };
   const THEMES = {
-    painted: Object.assign({}, BASE, { dir: 'painted/' }),
+    painted: Object.assign({}, BASE, { dir: 'painted/', weedEdge: 'rgba(244,255,150,.8)' }),
     samurai: Object.assign({}, BASE, {
-      dir: 'samurai/', stripes: 0, stones: true, pathPx: 3, frame: 'wall', sun: 'rgba(255,196,110,.2)', cool: 'rgba(70,30,90,.14)', vignette: 'rgba(22,8,10,.48)', cast: [20, 10, 8],
+      dir: 'samurai/', weedEdge: 'rgba(244,255,150,.8)', stripes: 0, stones: true, pathPx: 3, frame: 'wall', sun: 'rgba(255,196,110,.2)', cool: 'rgba(70,30,90,.14)', vignette: 'rgba(22,8,10,.48)', cast: [20, 10, 8],
       lock: [16, 10, 8], signInk: '#2a1408', signHalo: 'rgba(255,240,214,.9)', signFont: '700 {s}px "Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",Georgia,serif',
       badge: { rim: '#e8c070', disc: 'rgba(28,10,10,.88)', water: '#5fb2ff', wilt: '#ff5a48', ripe: '#ffc640', ripeIn: '#3a1a08', ink: '#ffe6a0' },
       mist: .07, glow: [['#ffc070', .22, 0, 0]], petals: ['#ffd1dc', '#ffc0cf', '#fbe3e8', '#ff9fb6'], leaves: ['#e0582a', '#c93a1e', '#f0a03a', '#b8281a'], lamp: '#ffb54a', window: '#ffc874', panes: [[.2, .65], [.33, .66], [.5, .67], [.68, .66], [.8, .65]], pane: [.07, .13],
       flank: [['lantern', .07, 1], ['azalea', .185, 1.05], ['boxwood', .815, 1.05], ['lantern', .93, 1]], night: '30,24,70'
     }),
     future: Object.assign({}, BASE, {
-      dir: 'future/', stripes: 0, grid: 'rgba(95,243,255,.07)', sun: 'rgba(110,170,255,.13)', cool: 'rgba(130,20,110,.15)', vignette: 'rgba(2,4,18,.55)', cast: [0, 4, 20], castA: .36,
+      dir: 'future/', weedEdge: '#d6ff6a', plantEdge: 'rgba(200,236,255,.55)', stripes: 0, grid: 'rgba(95,243,255,.07)', sun: 'rgba(110,170,255,.13)', cool: 'rgba(130,20,110,.15)', vignette: 'rgba(2,4,18,.55)', cast: [0, 4, 20], castA: .36,
       bedLip: 'rgba(0,0,0,.6)', bedRim: 'rgba(95,243,255,.30)', frame: 'panel', lock: [2, 8, 22], holo: true, signInk: '#c8fbff', signHalo: 'rgba(0,30,40,.9)', signFont: '700 {s}px ui-monospace,Menlo,monospace',
       badge: { rim: '#5ff3ff', disc: 'rgba(4,20,30,.86)', water: '#5fd0ff', wilt: '#ff4a6a', ripe: '#ffd23f', ripeIn: '#062430', ink: '#fff3b0' },
       clouds: 0, mist: .05, glow: [['#6ab8ff', .16, 0, 0], ['#ff3aa0', .1, 1, 1]], motes: ['#5ff3ff', '#a8fbff', '#7cffd4'], drone: true, petals: ['#ffb8d8', '#ff9ccc', '#f7d6ff'], leaves: ['#ff8a3a', '#ff5a5a', '#ffc23a'],
@@ -55,6 +55,14 @@
     let e = scaledC.get(key);
     if (!e) { if (scaledC.size > 400) scaledC.clear(); const c = cnv(w, h), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); e = { cv: c, w: w / dpr, h: h / dpr }; scaledC.set(key, e); }
     return e;
+  }
+  // the same picture with a thin light edge, for dark plants and weeds on dark ground (made once, costs nothing per frame)
+  function edged(e, col, key, dpr) {
+    if (!e || !col) return e; const k = 'edge' + col + key; let q = scaledC.get(k); if (q) return q;
+    const b = e.cv, p = Math.max(1, Math.round(dpr)), c = cnv(b.width + 2 * p, b.height + 2 * p), x = c.getContext('2d');
+    for (let a = 0; a < 8; a++) x.drawImage(b, p + Math.round(Math.cos(a * .7854) * p), p + Math.round(Math.sin(a * .7854) * p));
+    x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; x.drawImage(b, p, p);
+    q = { cv: c, w: c.width / dpr, h: c.height / dpr }; scaledC.set(k, q); return q;
   }
   // soft round stamp: solid core, feathered rim (used for masks: beds, paths, wild ground)
   const mkDot = core => { const c = cnv(64, 64), x = c.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(core, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); return c; };
@@ -114,7 +122,7 @@
     each((x, y, i) => {
       const d = g.deco[i]; if (!d || g.ground[i] === 0) return;
       const cx = X(x) + T / 2, cy = Y(y) + th * .68;
-      if (d === 1) { P.shadow(c, cx + T * .05, cy + th * .1, T * .34, th * .14, .45); for (let k = 0; k < 3; k++) { const s = scaled('weed', T * .6, T * (.55 + H(x, y, k) * .18), V.dpr); if (s) { c.save(); c.translate(cx + (k - 1) * T * .22, cy + th * (.14 + (k === 1 ? .06 : 0))); if (k === 2) c.scale(-1, 1); c.drawImage(s.cv, -s.w / 2, -s.h, s.w, s.h); c.restore(); } } }
+      if (d === 1) { P.shadow(c, cx + T * .05, cy + th * .1, T * .34, th * .14, .45); for (let k = 0; k < 3; k++) { const hh = T * (.55 + H(x, y, k) * .18), s = edged(scaled('weed', T * .6, hh, V.dpr), TH.weedEdge, 'weed' + hh.toFixed(2) + V.dpr, V.dpr); if (s) { c.save(); c.translate(cx + (k - 1) * T * .22, cy + th * (.14 + (k === 1 ? .06 : 0))); if (k === 2) c.scale(-1, 1); c.drawImage(s.cv, -s.w / 2, -s.h, s.w, s.h); c.restore(); } } }
       else if (d === 2) { const s = scaled('leaves', T * .9, th * .7, V.dpr); if (s) c.drawImage(s.cv, cx - s.w / 2, cy - s.h * .6, s.w, s.h); }
       else if (d === 3) { c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.ellipse(cx, cy - th * .04, T * .14, th * .09, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(90,60,30,.8)'; c.beginPath(); c.ellipse(cx + T * .1, cy + th * .06, T * .12, th * .05, 0, 0, TAU); c.fill(); }
       else if (d === 4) { for (const [dx, dy, r] of [[-.18, .06, .3], [.14, -.12, -.3], [-.05, -.3, .2]]) { c.fillStyle = 'rgba(40,26,12,.7)'; c.beginPath(); c.ellipse(cx + dx * T, cy + dy * th, T * .1, T * .055, r, 0, TAU); c.fill(); } c.fillStyle = '#ff8a80'; c.font = '800 ' + Math.floor(T * .4) + 'px system-ui'; c.textAlign = 'center'; c.fillText('!', cx + T * .26, cy - th * .25); }
@@ -171,8 +179,9 @@
     const f = f8 / 8, tree = d.k === 't', bush = d.k === 'b', young = f < .3;
     const mw = T * (tree ? 1.95 : bush ? (d.id === 'boxwood' ? 1.1 : 1.38) : d.id === 'lotus' ? 1.2 : 1.12), mh = T * (tree ? 2.55 : bush ? (d.id === 'boxwood' ? 1.05 : 1.4) : d.h === 2 ? 1.75 : 1.22);
     const k = young ? 1 : .5 + .5 * f, size = 1 - (v & 2 ? .07 : 0), name = young ? 'sprout' : PLANTS[d.i];
-    const pic = young ? scaled(name, T * .55 * (.7 + f), T * .5 * (.7 + f), dpr) : scaled(name, mw * k * size, mh * k * size * (wl ? .88 : 1), dpr);
-    if (!pic) return null;
+    const pic0 = young ? scaled(name, T * .55 * (.7 + f), T * .5 * (.7 + f), dpr) : scaled(name, mw * k * size, mh * k * size * (wl ? .88 : 1), dpr);
+    if (!pic0) return null;
+    const pic = edged(pic0, TH.plantEdge, key, dpr);
     const pad = 4, w = pic.w + pad * 2, h = pic.h + pad, cv = cnv(w * dpr, h * dpr), c = cv.getContext('2d'); c.scale(dpr, dpr);
     const ox = w / 2, oy = h - T * .06;
     P.shadow(c, ox + T * .03, oy, pic.w * .34, T * .1, .55);
@@ -327,6 +336,7 @@
       c.globalAlpha = .55; if (o.ghost.plant != null) { const s = sprite(S.PL[o.ghost.plant], 8, false, 1, V); if (s) c.drawImage(s.cv, fx - s.ox, fy + th * .9 - s.oy, s.w, s.h); } else if (o.ghost.struct) { const s = structSprite(o.ghost.struct, V); if (s) c.drawImage(s.cv, fx - s.ox, fy + th * .96 - s.oy, s.w, s.h); } c.globalAlpha = 1;
     }
     // badges on top of everything in the garden
+    for (const it of items) if (it.p.pz === wk && !(o.drag && o.drag.active && o.drag.from === it.i)) root.Art.rosette(c, MX + it.x * T + T * .2, OY + it.y * th + th * .62, T * .15);
     for (const it of items) if (it.b && !(o.drag && o.drag.active && o.drag.from === it.i)) badge(c, it.b, it.bx, it.by, T * .1, it.p.yd, time);
     // a plant carried by the finger
     if (o.drag && o.drag.active) { const p = g.pl[g.at[o.drag.from]]; if (p) { const d = S.PL[p.t], s = sprite(d, Math.min(8, Math.floor(8 * Math.min(1, p.g / d.gt))), !!p.w, 1, V); if (s) { c.globalAlpha = .92; c.drawImage(s.cv, o.drag.x - s.ox, o.drag.y - s.oy * .9, s.w, s.h); c.globalAlpha = 1; } } }
@@ -343,7 +353,7 @@
   }
   // weather and seasons: petals, butterflies, leaves, snow, mist, motes, a drone; rain in a storm
   function ambient(c, g, V, S, time, sea, wx) {
-    const { T, CW, CH } = V, hr = (g.tick % 1440) / 60, night = hr < 6 || hr > 20;
+    const { T, CW, CH } = V, hr = root.Art.hour(g), night = hr < 6 || hr > 20;
     if (TH.mist) for (let k = 0; k < 4; k++) { const x = ((H(k, 1, 31) + time * (.006 + H(k, 2, 31) * .006)) % 1.4 - .2) * CW, y = CH * (.18 + H(k, 3, 31) * .6); c.globalAlpha = TH.mist; P.blob(c, TH.holo ? '#9fdcff' : '#ffffff', x, y, CW * .32, T * 1.1); }
     c.globalAlpha = 1;
     if (wx.storm) { c.strokeStyle = 'rgba(190,210,235,.5)'; c.lineWidth = 1; c.beginPath(); for (let k = 0; k < 46; k++) { const u = (H(k, 1, 7) + time * (1.1 + H(k, 2, 7) * .5)) % 1, x = H(k, 3, 7) * CW - u * 20, y = u * CH; c.moveTo(x, y); c.lineTo(x - 4, y + 12); } c.stroke(); }
@@ -367,7 +377,7 @@
   }
   // lights that shine through the dusk: lanterns, windows, fireflies, motes (drawn after the darkening)
   function glows(c, g, V, S, time, sea, tn) {
-    const { T, CW, CH } = V, dark = Math.min(1, tn.a / .2), hr = (g.tick % 1440) / 60;
+    const { T, CW, CH } = V, dark = Math.min(1, tn.a / .2), hr = root.Art.hour(g);
     const lit = TH.lamp ? (TH.holo ? .45 + .55 * dark : dark) : 0;
     if (lit > .02) for (const [n, f, k] of TH.flank) if (n === 'lantern') { const fl = .85 + .15 * Math.sin(time * 6 + f * 40); P.light(c, TH.lamp, CW * f, CH - T * .62 * k, T * .55, T * .45, .55 * lit * fl); }
     if (dark > .05) { const [x0, y0, w, h] = houseBox; for (const [px, py] of TH.panes) P.light(c, TH.window, x0 + w * px, y0 + h * py, w * TH.pane[0], h * TH.pane[1], .5 * dark); }

@@ -303,7 +303,7 @@
     }
   }
   function tintFor(g) {
-    const hr = (g.tick % 1440) / 60, sea = S.season(S.week(g));
+    const hr = Art.hour(g), sea = S.season(S.week(g));
     let a = 0, col = '20,30,80';
     if (hr < 5) a = .2; else if (hr < 7) { a = .2 * (7 - hr) / 2; col = '60,40,90'; } else if (hr > 21) a = .2; else if (hr > 19) { a = .2 * (hr - 19) / 2; col = '90,50,60'; }
     return { a, col, sea };
@@ -333,6 +333,7 @@
       const swK = (wl ? .02 : d.k === 't' ? .012 : d.k === 'b' ? .008 : .035) * Math.sin(time * (d.k === 't' ? 1.1 : 1.7) + x * .8 + y * .5 + (wx.storm ? time * 3 : 0)) * (wx.storm ? 2.6 : 1);
       c.transform(1, 0, swK, 1, 0, 0); c.drawImage(s.cv, -s.ox, -s.oy, s.w, s.h); c.restore();
       if (carried) continue;
+      if (p.pz === S.week(g)) Art.rosette(c, fx - T * .3, fy - T * .22, T * .15);
       // status badge: one per plant, small
       const bx = fx + T * .27, by = fy - T * (d.k === 't' ? 1.25 : d.k === 'b' ? .75 : .7), r = T * .1;
       if (wl) { circ(c, bx, by, r * 1.25, '#fff'); circ(c, bx, by, r, '#e05a4f'); c.fillStyle = '#fff'; c.font = '800 ' + Math.floor(T * .2) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', bx, by + .5); c.textBaseline = 'alphabetic'; }
@@ -384,6 +385,14 @@
     c.globalAlpha = 1;
   }
 
+  // the rosette of a prize plant
+  Art.rosette = function (c, x, y, r) {
+    c.fillStyle = '#2f7fd0'; c.beginPath(); c.moveTo(x - r * .55, y + r * .4); c.lineTo(x - r * .85, y + r * 1.9); c.lineTo(x, y + r * 1.4); c.lineTo(x + r * .85, y + r * 1.9); c.lineTo(x + r * .55, y + r * .4); c.fill();
+    circ(c, x, y, r * 1.12, '#0b2b50'); circ(c, x, y, r, '#4aa6ff'); circ(c, x, y, r * .68, '#fff'); circ(c, x, y, r * .36, '#f5b400');
+  };
+  Art.weather = g => weatherAt(g);
+  Art.shift = 0;                                    // minutes added to the garden clock for the light only
+  Art.hour = g => ((g.tick + Art.shift) % 1440) / 60;
   Art.init = function (sim) { S = sim; };
   Art.setView = function (v) { const k = V.T + '|' + V.dpr; Object.assign(V, v); if (k !== V.T + '|' + V.dpr) { cache.clear(); } gkey = ''; };
   Art.view = V;

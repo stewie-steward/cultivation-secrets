@@ -150,17 +150,42 @@ ok(!/Math\.(random|pow|hypot|sin|cos|tan|atan2?|exp|log)\b|Date\.now|performance
 {
   const bot = seed => { const g = S.newGame({ seed, difficulty: 'hard', name: 'Test' }); for (let t = 0; t < WEEK * 4 + 100; t++) { if (t % 400 === 0) { for (let i = 0; i < S.N; i++) { const x = i % W, y = (i / W) | 0; if (g.deco[i]) A(g, { t: 'weed', x, y }); else if (g.ground[i] === 0 && S.week(g) >= S.ZONE_WEEK(y) && g.coins > 120) A(g, { t: 'clear', x, y }); else if (g.ground[i] === 1 && g.at[i] < 0 && !g.sv[i]) A(g, { t: 'plant', p: (x * 3 + y + t / 400) % 7 | 0, x, y }); } A(g, { t: 'waterall' }); A(g, { t: 'harvestall' }); } S.tick(g); } return g; };
   const g = bot(7), g2 = bot(7); eq(S.hash(g), S.hash(g2), 'same inputs give the same state'); ok(S.hash(bot(8)) !== S.hash(g), 'another seed differs');
-  const code = S.encodeReplay(g, 'Test'); ok(/^CU1\.[0-9a-z]+\.\d\d\.[0-9a-z]+\.Test\./.test(code) && !/\s/.test(code), 'replay code looks right (' + code.length + ' chars, ' + g.log.length + ' actions)');
+  const code = S.encodeReplay(g, 'Test'); ok(/^CU2\.[0-9a-z]+\.\d\d\.[0-9a-z]+\.Test\./.test(code) && !/\s/.test(code), 'replay code looks right (' + code.length + ' chars, ' + g.log.length + ' actions)');
   const rp = S.decodeReplay(code); ok(rp && rp.end === g.tick && rp.acts.length === g.log.length && rp.name === 'Test' && rp.difficulty === 'hard', 'code decodes');
   const r = S.newReplay(rp); let k = 0; while (S.replayTick(r) && k++ < 1e6) {} eq(S.hash(r.g), S.hash(g), 'replay reaches the identical state'); eq(S.score(r.g), S.score(g), 'and the same score');
   eq(S.decodeReplay(' ' + code.slice(0, 40) + '\n' + code.slice(40) + ' ') !== null, true, 'spaces and line breaks from a chat are ignored');
-  for (const bad of ['', 'hello', 'CS8.abc.def', 'SC6.1.2.3.4.5', 'CU0.1.00.5.x.', 'CU1.zz.99.1.x.', 'CU1.1.00.5.x.q,0,c.1', 'CU1.1.00.5.x.5,0,z.1.1']) { let e = null; try { e = S.decodeReplayWhy(bad); } catch (x) { e = 'threw'; } ok(e && e.err, 'bad code rejected without throwing: ' + bad.slice(0, 20)); }
+  for (const bad of ['', 'hello', 'CS8.abc.def', 'CU3.1.00.5.x.', 'SC6.1.2.3.4.5', 'CU0.1.00.5.x.', 'CU1.zz.99.1.x.', 'CU1.1.00.5.x.q,0,c.1', 'CU1.1.00.5.x.5,0,z.1.1']) { let e = null; try { e = S.decodeReplayWhy(bad); } catch (x) { e = 'threw'; } ok(e && e.err, 'bad code rejected without throwing: ' + bad.slice(0, 20)); }
   ok(/another game/.test(S.decodeReplayWhy('CS8.x.y.z').err) && /older/.test(S.decodeReplayWhy('CU0.1.00.5.x.').err), 'foreign and old codes are named');
   // a save in the middle: the replay of a code made mid game continues identically
   const m = S.newGame({ seed: 5 }); run(m, 3000); A(m, { t: 'waterall' }); A(m, { t: 'plant', p: 0, x: 0, y: 9 }); run(m, 77);
   const rr = S.newReplay(S.decodeReplay(S.encodeReplay(m, 'X'))); while (S.replayTick(rr)) {} eq(S.hash(rr.g), S.hash(m), 'a mid game save restores the state'); run(m, 5000); run(rr.g, 5000); eq(S.hash(rr.g), S.hash(m), 'and continues in step');
   // hash is sensitive
   clean(m); cash(m); if (!m.pl.length) put(m, 'poppy', 4, 9); const h0 = S.hash(m); m.pl[0].wet += 1; ok(S.hash(m) !== h0, 'hash sees plant water'); const h1 = S.hash(m); m.deco[3] ^= 1; ok(S.hash(m) !== h1, 'hash sees tiles'); const h2 = S.hash(m); m.rs ^= 1; ok(S.hash(m) !== h2, 'hash sees the rng');
+}
+
+// --- rules 1 gardens go on for ever: frozen in weeks 1, 2, 3, 4 and 7 with the first version of the game, loaded with this one
+{
+  const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'gardens/rules1.json'), 'utf8')); eq(all.map(f => f.now.week), [1, 2, 3, 4, 7], 'frozen gardens from different weeks');
+  const now = g => ({ hash: S.hash(g), tick: g.tick, week: S.week(g), coins: g.coins, plants: g.pl.length, score: S.score(g), pages: g.pages, judge: S.judge(g).total, theme: S.themeOf(g, S.week(g)), ranks: g.res.map(r => r.total + '#' + r.rank).join(' ') });
+  for (const f of all) {
+    const rp = S.decodeReplay(f.code), r = S.newReplay(rp); while (S.replayTick(r)) {} const g = r.g; eq([rp.rules, g.rules], [1, 1], 'keeps its rules');
+    eq(now(g), f.now, 'same plants, coins, week, score'); eq(S.encodeReplay(g, g.name), f.code, 'and is saved again as the same code');
+    ok(/Unknown/.test(S.apply(g, { t: 'feed', x: 0, y: 9 })) && !S.marketOpen(g), 'no market in an old garden');
+    for (let t = 0; t < 3 * WEEK; t++) { if (t % 480 === 0) { A(g, { t: 'waterall' }); A(g, { t: 'harvestall' }); } S.tick(g); } eq(now(g), f.later, 'three weeks later it is still the same garden');
+  }
+}
+// --- rules 2: themes that can be met, three kinds, no first place without the theme, the market
+{
+  const kinds = { warm: p => [0, 1, 2, 7].includes(p.hue), cool: p => [4, 5, 6, -2].includes(p.hue), tall: p => p.k !== 'f', bloom: p => p.k === 'f' }; let low = 0;
+  for (let s = 1; s <= 2000; s++) { const g = S.newGame({ seed: s * 31 }); for (let w = 1; w <= 4; w++) { const k = kinds[S.themeOf(g, w)] || (() => true); if (PL.filter(p => p.wk <= w && !p.rare && !p.pg && k(p)).length < 3) low++; } if (new Set(g.themes).size !== 7) low++; }
+  eq(low, 0, 'over 2000 gardens every theme has three kinds or more open in its week');
+  const g = fresh(); clean(g); cash(g); g.themes[0] = 'warm'; for (let x = 0; x < W; x++) put(g, 'poppy', x, 10); mature(g); const a = S.judge(g).th; for (let x = 0; x < 3; x++) { put(g, 'marigold', x, 9); put(g, 'sunflower', x, 8); } mature(g); eq([a, S.judge(g).th], [40, 100], 'one kind alone is 40 %, three kinds the full theme');
+  g.themes[0] = 'cool'; ok(S.judge(g).offTheme, 'far from the theme'); let first = 0, off = 0; for (let k = 0; k < 60; k++) { const h = fresh({ seed: k, difficulty: 'relaxed' }); clean(h); cash(h); h.themes[0] = 'cool'; for (let y = 8; y < 11; y++) for (let x = 0; x < W; x++) put(h, y === 8 ? 'sunflower' : y === 9 ? 'marigold' : 'poppy', x, y); h.tick = WEEK - 1; h.ev = []; mature(h); clean(h); S.tick(h); const r = h.res[0]; if (r.rank === 1) first++; if (r.off) off++; }
+  eq(first, 0, 'never first without the theme'); ok(off > 0, 'and the result says why (' + off + ' of 60)');
+  const m = fresh(); clean(m); cash(m); m.themes[0] = 'warm'; put(m, 'poppy', 0, 9); put(m, 'daisy', 1, 9); put(m, 'tulip', 2, 9); mature(m); const F = x => S.act(m, { t: 'feed', x, y: 9 });
+  ok(/day 4/.test(F(0)), 'no market before day 4'); m.tick = 3 * DAY; m.pl[2].g = 5; ok(/grown/.test(F(2)), 'only grown plants'); const j0 = S.judge(m), c0 = m.coins; eq([F(0), F(1)], ['', ''], 'feed two'); ok(/already/.test(F(0)), 'once a week');
+  eq(c0 - m.coins, 10 + 20, 'the second one is dearer'); eq(S.judge(m).prize, 2 + 1, 'two points on theme, one off theme'); ok(S.judge(m).total > j0.total, 'the judges see it');
+  const r = S.newReplay(S.decodeReplay(S.encodeReplay(m, 'x'))); ok(r.rp.acts.length === 2 && r.rp.rules === 2, 'market moves are in the code'); m.ev = []; run(m, 4 * DAY); eq([m.fed, S.judge(m).prize], [0, 0], 'a new week starts without prize plants');
 }
 
 // --- every difficulty runs the month
