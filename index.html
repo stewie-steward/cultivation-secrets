@@ -261,13 +261,17 @@
     if (!g || rep) return;
     try { localStorage.setItem(SAVE, JSON.stringify({ v: S.VERSION, code: S.encodeReplay(g, pname), startMs, seen, finShown })); } catch (e) {}
   }
+  // the garden is its replay code; a code of any rules version this file knows goes on under its own rules. A garden that cannot be read is put aside, never overwritten.
   function load() {
+    const raw = store(SAVE); if (!raw) return false;
     try {
-      const o = JSON.parse(store(SAVE) || 'null'); if (!o || o.v !== S.VERSION || typeof o.code !== 'string') return false;
-      const rp = S.decodeReplay(o.code); if (!rp) return false;
-      const r = S.newReplay(rp); let n = 0; while (S.replayTick(r) && n++ < 3e6) {}
-      g = r.g; startMs = +o.startMs || Date.now(); seen = o.seen | 0; finShown = !!o.finShown; return true;
-    } catch (e) { return false; }
+      const o = JSON.parse(raw), rp = S.decodeReplay(o.code);
+      if (rp) {
+        const r = S.newReplay(rp); let n = 0; while (S.replayTick(r) && n++ < 3e6) {}
+        g = r.g; startMs = +o.startMs || Date.now(); seen = o.seen | 0; finShown = !!o.finShown; return true;
+      }
+    } catch (e) {}
+    store(SAVE + '-aside', raw); return false;
   }
   let saveT = 0;
   function doAct(a) {
