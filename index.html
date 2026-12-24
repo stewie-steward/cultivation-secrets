@@ -615,10 +615,10 @@
   // ---------- start ----------
   Art.init(S);
   // Art style (render only): painted (default), samurai, future (picture sets in assets/<style>/) or classic (drawn in code).
-  const LOOKS = ['painted', 'samurai', 'future', 'classic'];
-  let theme = LOOKS.includes(store('cultivation-art')) ? store('cultivation-art') : 'painted', readyFor = '';
+  const LOOKS = ['future', 'samurai', 'painted', 'classic'];
+  let theme = LOOKS.includes(store('cultivation-art')) ? store('cultivation-art') : 'future', readyFor = '';
   function applyTheme() { document.body.dataset.art = theme; if (theme === 'classic') Art.setSkin(null); else { Painted.use(theme); Painted.clear(); Art.setSkin(Painted); } }
-  function setTheme(v) { theme = LOOKS.includes(v) ? v : 'painted'; store('cultivation-art', theme); applyTheme(); if (g) { lastCtx = ''; refreshUI(); draw(); } }
+  function setTheme(v) { theme = LOOKS.includes(v) ? v : 'future'; store('cultivation-art', theme); applyTheme(); if (g) { lastCtx = ''; refreshUI(); draw(); } }
   applyTheme();
   Paint.onLoad(() => { if (theme !== 'classic' && readyFor !== theme && Painted.ready()) { readyFor = theme; Art.setSkin(Painted); if (g) { lastCtx = ''; refreshUI(); draw(); } } });   // swap the drawn tray icons for the pictures
   if (!load()) { g = S.newGame({ difficulty, pace, name: pname }); startMs = Date.now(); }
@@ -634,7 +634,7 @@
       { id: 'pace', type: 'seg', label: 'Pace', hint: 'Real time: one garden minute per real minute, a week is a week, the garden grows while you are away (up to 3 days). Quick: one garden hour per second, the garden only runs while the page is open. Applies to the next garden.', def: 'real',
         options: [{ v: 'real', l: 'real time' }, { v: 'quick', l: 'quick' }], get: () => pace, set: v => { pace = v; store('cultivation-pace', v); } }
     ],
-    video: { label: 'Art style', def: 'painted', hint: 'Painted: a cottage garden in the afternoon sun. Samurai: a garden in feudal Japan. Future samurai: a garden of the plasma-katana age at twilight. Classic: the drawn cottage garden.', styles: [{ v: 'painted', l: 'Painted' }, { v: 'samurai', l: 'Samurai' }, { v: 'future', l: 'Future samurai' }, { v: 'classic', l: 'Classic' }], get: () => theme, set: setTheme },
+    video: { label: 'Theme', def: 'future', hint: 'Future samurai: a garden of the plasma-katana age at twilight. Samurai: a garden in feudal Japan. Cottage garden: afternoon sun. Retro: the drawn cottage garden.', styles: [{ v: 'future', l: 'Future samurai' }, { v: 'samurai', l: 'Samurai' }, { v: 'painted', l: 'Cottage garden' }, { v: 'classic', l: 'Retro' }], get: () => theme, set: setTheme },
     canContinue: () => !!g && !rep && (g.tick > 0 || g.log.length > 0),
     cont: () => { refreshUI(); },
     play: () => { newGarden(); },
