@@ -4,7 +4,7 @@ A cozy garden game for the browser, built for phones (iPhone home-screen web app
 
 **Play:** https://stewie-steward.github.io/cultivation-secrets/
 
-**Art style:** Settings > Video: Painted (default) or Classic.
+**Art style:** Settings > Video: Painted (default, a cottage garden in the afternoon sun), Samurai (a garden in Sengoku Japan: moss, raked gravel and stepping stones, a koi pond, a tea pavilion and a samurai manor), Future samurai (the same garden in the plasma-katana age at twilight: glowing beds, light-strip fences, a robot shiba and a garden drone) or Classic (drawn in code). The plants are the same species with the same colours in every style, so judging is the same.
 
 ## How it works
 - **Time**: one garden minute is one real minute (pace "real time"). A week is a week. You check in two to six times a day for a few minutes; the garden keeps growing while you are away (up to 3 days at a time). A month of real time unlocks everything. Pace "quick" runs one garden hour per second while the page is open, to try the game out.
@@ -33,4 +33,4 @@ After week 4 the garden goes on with rotating contests; the score is set by the 
 `node test/rules.js` (rule checks, replay round trip, determinism) and `node test/balance.js` (bot players). No build step, no dependencies.
 
 ## Files
-`sim.js` rules (no DOM, no clock), `art.js` all drawing (cached ground layer and plant sprites, ambient animation, tap effects), `index.html` page, panel and input, `ui.js` the shared game-kit shell (do not edit).
+`sim.js` rules (no DOM, no clock), `art.js` drawing (Classic style, cached ground layer, plant sprites, ambient animation, tap effects), `painted.js` the three painted styles (one renderer, picture sets in `assets/<style>/`: blended ground, cast shadows, depth sorting, light and weather), `paint.js` picture loading and glows, `index.html` page, panel and input, `ui.js` the shared game-kit shell (do not edit).

@@ -96,7 +96,7 @@
     // wild ground under the overgrowth
     blend(c, V, 'wild', T * TH.wildPx, m => each((x, y, i) => { if (g.ground[i] === 0) { stamp(m, X(x) + T / 2, Y(y) + th / 2, T * .82, th * .82); } }), { shade: 'rgba(0,0,0,.18)' });
     // paths: one continuous strip, a darker edge under it
-    blend(c, V, 'path', T * TH.pathPx, m => each((x, y, i) => { if (g.ground[i] === 2) for (const [a, b] of [[.3, .3], [.7, .3], [.3, .7], [.7, .7]]) stamp(m, X(x) + T * a, Y(y) + th * b, T * .4, th * .4, hard); }), { lip: 'rgba(30,24,14,.38)' });
+    blend(c, V, 'path', T * TH.pathPx, m => each((x, y, i) => { if (g.ground[i] === 2) { m.fillStyle = '#fff'; m.fillRect(X(x) + T * .1, Y(y) - .5, T * .8, th + 1); } }), { lip: 'rgba(30,24,14,.38)' });
     if (TH.stones) each((x, y, i) => { if (g.ground[i] === 2) { const s = scaled('stone', T * .74, th * .62, V.dpr); if (s) c.drawImage(s.cv, X(x) + T * (.5 + (H(x, y, 3) - .5) * .12) - s.w / 2, Y(y) + th * (.5 + (H(x, y, 4) - .5) * .1) - s.h / 2, s.w, s.h); } });
     // soil beds under plants (neighbouring beds merge into one) and under holes and trampled soil
     blend(c, V, 'soil', T * TH.soilPx, m => each((x, y, i) => { if (g.ground[i] === 1 && (g.at[i] >= 0 || g.deco[i] >= 3)) { stamp(m, X(x) + T / 2, Y(y) + th * .64, T * .5, th * .4, hard); stamp(m, X(x) + T * (.42 + H(x, y, 7) * .16), Y(y) + th * .6, T * .4, th * .32, hard); } }),
