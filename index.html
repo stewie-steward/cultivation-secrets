@@ -104,6 +104,32 @@
   #board .r .cp.ok, .gu-board .r .cp.ok { color:#4ade80; }
   #board .r .pl, .gu-board .r .pl { grid-column:4; grid-row:1; width:26px; height:26px; background:none; border:0; color:var(--accent); font-size:15px; padding:0; cursor:pointer; }
   #code { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; font:12px/1.3 ui-monospace,monospace; resize:none; height:64px; word-break:break-all; -webkit-user-select:text; user-select:text; }
+
+  /* page chrome per art style (body[data-art]); Classic keeps the game-kit colours above */
+  body[data-art=painted] { --bg:#121a10; --panel:#2c3a22; --text:#fbf4e2; --muted:#cbc3a0; --accent:#ffd27a; --line:#c9a45c; --ok:#b8f08a; --gold:#ffcf5a; }
+  body[data-art=painted] #app, body[data-art=painted] #topbar { background:radial-gradient(120% 60% at 50% 0%,#2a3a1e 0%,#151f11 55%,#0c120a 100%); }
+  body[data-art=painted] canvas { border-radius:6px; box-shadow:0 0 0 2px #7a5a30,0 0 0 4px #2a1c0c,0 6px 18px #000c; }
+  body[data-art=painted] .res, body[data-art=painted] .tab, body[data-art=painted] .btn, body[data-art=painted] .ib, body[data-art=painted] #rbar button, body[data-art=painted] .jd, body[data-art=painted] .page { background:linear-gradient(#3d4e2e,#26331d); border:1px solid #8a6c3c; box-shadow:inset 0 1px 0 #fff3c41f,0 2px 4px #0008; }
+  body[data-art=painted] .tab.on, body[data-art=painted] .btn.on { border-color:#ffd27a; color:#ffe2a0; background:linear-gradient(#5a6a34,#36451f); box-shadow:0 0 8px #ffd27a55; }
+  body[data-art=painted] #banner b, body[data-art=painted] #sheet h1 { font-family:Georgia,'Times New Roman',serif; }
+  body[data-art=painted] #score { border-color:#d9b46a; } body[data-art=painted] #score b { color:#ffe08a; }
+  body[data-art=samurai] { --bg:#120709; --panel:#2a0d10; --text:#fbeee6; --muted:#d8b9a0; --accent:#ffcf6e; --line:#c99a48; --ok:#9fe0a0; --gold:#ffcf6e; }
+  body[data-art=samurai] #app, body[data-art=samurai] #topbar { background:radial-gradient(130% 60% at 50% 0%,#3a1216 0%,#1a080a 50%,#0c0405 100%); }
+  body[data-art=samurai] canvas { border-radius:3px; box-shadow:0 0 0 2px #c99a48,0 0 0 4px #7a1018,0 6px 16px #000c; }
+  body[data-art=samurai] .res, body[data-art=samurai] .tab, body[data-art=samurai] .btn, body[data-art=samurai] .ib, body[data-art=samurai] #rbar button, body[data-art=samurai] .jd, body[data-art=samurai] .page { background:linear-gradient(#38161c,#140709); border:1px solid #b98a46; border-radius:4px; box-shadow:inset 0 1px 0 #ffd98a33,0 2px 5px #0009; }
+  body[data-art=samurai] .res { border-radius:14px; } body[data-art=samurai] .ib { border-radius:50%; background:radial-gradient(#4a1418,#1a0709); border-color:#e0b870; color:#ffeab5; }
+  body[data-art=samurai] .tab.on, body[data-art=samurai] .btn.on { border-color:#ffe2a0; background:linear-gradient(#c3242c,#7a1018); color:#fff3e4; box-shadow:0 0 10px #ff6a5a88; }
+  body[data-art=samurai] .btn.go { background:linear-gradient(#2f4fa0,#16285a); color:#fff; border-color:#e0b870; }
+  body[data-art=samurai] #banner b, body[data-art=samurai] #sheet h1 { font-family:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',Georgia,serif; color:#ffeab5; }
+  body[data-art=samurai] #score { border-color:#e0b870; } body[data-art=samurai] #score b { color:#ffd27a; }
+  body[data-art=samurai] .fab.w { background:radial-gradient(#3a6ac4,#1a2f6a); } body[data-art=samurai] .fab.h { background:radial-gradient(#c3242c,#6a0e14); } body[data-art=samurai] .fab { border-color:#e0b870; }
+  body[data-art=future] { --bg:#030812; --panel:#0a2030; --text:#e8fbff; --muted:#8cc4d2; --accent:#5ff3ff; --line:#2fd0e0; --ok:#7dffcf; --gold:#ffd23f; }
+  body[data-art=future] #app, body[data-art=future] #topbar { background:repeating-linear-gradient(0deg,#5ff3ff0a 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#5ff3ff0a 0 1px,transparent 1px 22px),radial-gradient(120% 60% at 50% 0%,#0c2a3c 0%,#06121e 55%,#02060c 100%); }
+  body[data-art=future] canvas { border-radius:4px; box-shadow:0 0 0 1px #5ff3ff,0 0 14px #5ff3ff66,0 6px 18px #000c; }
+  body[data-art=future] .res, body[data-art=future] .tab, body[data-art=future] .btn, body[data-art=future] .ib, body[data-art=future] #rbar button, body[data-art=future] .jd, body[data-art=future] .page { background:linear-gradient(180deg,#ffffff14,#ffffff05),#071a28e6; border:1px solid #2fd0e099; box-shadow:inset 0 0 12px #5ff3ff1f; }
+  body[data-art=future] .tab.on, body[data-art=future] .btn.on { border-color:#5ff3ff; color:#bffaff; box-shadow:0 0 10px #5ff3ff77,inset 0 0 12px #5ff3ff33; }
+  body[data-art=future] #banner b, body[data-art=future] #sheet h1 { font-family:ui-monospace,Menlo,monospace; letter-spacing:.02em; }
+  body[data-art=future] .fab { border-color:#bffaff; box-shadow:0 0 10px #5ff3ff88; } body[data-art=future] .fab.w { background:#0d5a8a; } body[data-art=future] .fab.h { background:#8a6a0a; }
 </style>
 </head>
 <body>
@@ -425,13 +451,16 @@
     }
   }
   const cpt = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * (CW / r.width), (ev.clientY - r.top) * (CH / r.height)]; };
-  function tileAt(ev) {
+  function tileAt(ev, pic) {
     const [x0, y0] = cpt(ev), x = x0 - MX, y = y0 - OY, tx = Math.floor(x / T), ty = Math.floor(y / TH);
-    if (x < 0 || y < 0 || tx >= W || ty >= H) return -1; return ty * W + tx;
+    const i = x < 0 || y < 0 || tx >= W || ty >= H ? -1 : ty * W + tx;
+    // a tap on a tree crown or building that stands over an empty tile means that tree or building (not while planting or building)
+    if (pic && !(tool === 'plant' && selPlant >= 0) && !(tool === 'build' && selBuild) && moveFrom == null && (i < 0 || kindOf(i) === 'empty')) { const k = Art.pick(x0, y0); if (k >= 0) return k; }
+    return i;
   }
   let ptr = null, dragState = null, hover = -1;
   cv.addEventListener('pointerdown', ev => {
-    if (!g || rep) return; const i = tileAt(ev), [x, y] = cpt(ev);
+    if (!g || rep) return; const i = tileAt(ev, true), [x, y] = cpt(ev);
     ptr = { from: i, last: i, defer: false, active: false, x0: x, y0: y }; try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
     if (i < 0) return;
     if (kindOf(i) === 'plant' && moveFrom == null) ptr.defer = true; else tapTile(i, false);
@@ -585,11 +614,13 @@
 
   // ---------- start ----------
   Art.init(S);
-  // Art style (render only): painted (default) or classic.
-  let theme = store('cultivation-art') === 'classic' ? 'classic' : 'painted';
-  function setTheme(v) { theme = v === 'classic' ? 'classic' : 'painted'; store('cultivation-art', theme); Art.setSkin(theme === 'painted' ? Painted : null); if (theme === 'painted') Painted.load(); if (g) { lastCtx = ''; refreshUI(); draw(); } }
-  Art.setSkin(theme === 'painted' ? Painted : null); if (theme === 'painted') Painted.load();
-  let pics = 0; Paint.onLoad(() => { if (++pics === Painted.names.length && g) { lastCtx = ''; refreshUI(); draw(); } });   // swap the drawn tray icons for the pictures
+  // Art style (render only): painted (default), samurai, future (picture sets in assets/<style>/) or classic (drawn in code).
+  const LOOKS = ['painted', 'samurai', 'future', 'classic'];
+  let theme = LOOKS.includes(store('cultivation-art')) ? store('cultivation-art') : 'painted', readyFor = '';
+  function applyTheme() { document.body.dataset.art = theme; if (theme === 'classic') Art.setSkin(null); else { Painted.use(theme); Painted.clear(); Art.setSkin(Painted); } }
+  function setTheme(v) { theme = LOOKS.includes(v) ? v : 'painted'; store('cultivation-art', theme); applyTheme(); if (g) { lastCtx = ''; refreshUI(); draw(); } }
+  applyTheme();
+  Paint.onLoad(() => { if (theme !== 'classic' && readyFor !== theme && Painted.ready()) { readyFor = theme; Art.setSkin(Painted); if (g) { lastCtx = ''; refreshUI(); draw(); } } });   // swap the drawn tray icons for the pictures
   if (!load()) { g = S.newGame({ difficulty, pace, name: pname }); startMs = Date.now(); }
   resize(); refreshUI(); banner();
   GameUI.init({
@@ -603,7 +634,7 @@
       { id: 'pace', type: 'seg', label: 'Pace', hint: 'Real time: one garden minute per real minute, a week is a week, the garden grows while you are away (up to 3 days). Quick: one garden hour per second, the garden only runs while the page is open. Applies to the next garden.', def: 'real',
         options: [{ v: 'real', l: 'real time' }, { v: 'quick', l: 'quick' }], get: () => pace, set: v => { pace = v; store('cultivation-pace', v); } }
     ],
-    video: { label: 'Art style', def: 'painted', hint: 'Painted: clay-model garden. Classic: the drawn cottage garden.', styles: [{ v: 'painted', l: 'Painted' }, { v: 'classic', l: 'Classic' }, { v: 'zen', l: 'Zen', disabled: true }], get: () => theme, set: setTheme },
+    video: { label: 'Art style', def: 'painted', hint: 'Painted: a cottage garden in the afternoon sun. Samurai: a garden in feudal Japan. Future samurai: a garden of the plasma-katana age at twilight. Classic: the drawn cottage garden.', styles: [{ v: 'painted', l: 'Painted' }, { v: 'samurai', l: 'Samurai' }, { v: 'future', l: 'Future samurai' }, { v: 'classic', l: 'Classic' }], get: () => theme, set: setTheme },
     canContinue: () => !!g && !rep && (g.tick > 0 || g.log.length > 0),
     cont: () => { refreshUI(); },
     play: () => { newGarden(); },

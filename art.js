@@ -312,8 +312,10 @@
   Art.drawScene = function (c, g, o) {
     o = o || {}; const time = o.time || 0, T = V.T, TH = V.TH, OY = V.OY, MX = V.MX, W = S.W, Hh = S.H, CW = V.CW, CH = V.CH, sea = S.season(S.week(g));
     skin = Art.skin && Art.skin.ready() ? Art.skin : null;
-    const key = groundKey(g) + (skin ? 'P' : 'C'); if (key !== gkey || !gcv) { renderGround(g); gkey = key; }
-    c.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); c.clearRect(0, 0, CW, CH); c.drawImage(gcv, 0, 0, CW, CH);
+    const key = groundKey(g) + (skin ? 'P' + (skin.key ? skin.key() : '') : 'C'); if (key !== gkey || !gcv) { renderGround(g); gkey = key; }
+    c.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); c.clearRect(0, 0, CW, CH);
+    if (skin && skin.scene) { skin.scene(c, g, o, { V, S, gcv, weatherAt, tintFor, drawFx }); return; }   // the painted looks draw the whole scene themselves
+    c.drawImage(gcv, 0, 0, CW, CH);
     const sel = o.sel, wx = weatherAt(g);
     // selection ring under the plants
     const ring = (i, col, pulse) => { const x = i % W, y = Math.floor(i / W), px = MX + x * T, py = OY + y * TH, a = pulse ? .55 + .35 * Math.sin(time * 5) : .95; c.strokeStyle = col; c.globalAlpha = a; c.lineWidth = 2.5; c.beginPath(); c.roundRect ? c.roundRect(px + 2, py + 2, T - 4, TH - 4, 6) : c.rect(px + 2, py + 2, T - 4, TH - 4); c.stroke(); c.fillStyle = col; c.globalAlpha = a * .15; c.fill(); c.globalAlpha = 1; };
@@ -385,5 +387,6 @@
   Art.init = function (sim) { S = sim; };
   Art.setView = function (v) { const k = V.T + '|' + V.dpr; Object.assign(V, v); if (k !== V.T + '|' + V.dpr) { cache.clear(); } gkey = ''; };
   Art.view = V;
+  Art.pick = (x, y) => (skin && skin.pick ? skin.pick(x, y) : -1);   // a tap on a tree crown or building picture (painted looks)
   root.Art = Art;
 })(window);
