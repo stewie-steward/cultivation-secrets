@@ -6,7 +6,7 @@
 (function (root) {
   const P = root.Paint, TAU = Math.PI * 2;
   const PLANTS = ['poppy', 'marigold', 'daisy', 'tulip', 'bluebell', 'sunflower', 'lavender', 'boxwood', 'rose', 'hydrangea', 'lilac', 'forsythia', 'azalea', 'birch', 'maple', 'cherry', 'oak', 'orchid', 'bluerose', 'lotus'];
-  const SPR = [...PLANTS, 'sprout', 'weed', 'jungle', 'leaves', 'pond', 'pavilion', 'greenhouse', 'dog', 'villa', 'fence', 'sign', 'lantern', 'stone'];
+  const SPR = [...PLANTS, 'sprout', 'weed', 'jungle', 'leaves', 'pond', 'pavilion', 'greenhouse', 'dog', 'dog_walk1', 'dog_walk2', 'dog_sit', 'villa', 'fence', 'sign', 'lantern', 'stone'];
   const TEX = ['lawn', 'soil', 'path', 'wild', 'frame'];
   const names = [...SPR, ...TEX.map(t => 't_' + t)];
   const STRUCT = [null, 'pond', 'pavilion', 'greenhouse'];
@@ -17,7 +17,7 @@
     lock: [6, 18, 14], signInk: '#3b2008', signHalo: 'rgba(255,238,200,.95)', signFont: '800 {s}px Georgia,serif', holo: false,
     badge: { rim: '#ffffff', disc: 'rgba(255,255,255,.92)', water: '#2f8ee0', wilt: '#e05a4f', ripe: '#f5b400', ripeIn: '#fff6d0', ink: '#6a4200' },
     clouds: .17, mist: 0, glow: [['#ffe2a0', .2, 0, 0], ['#203070', 0, 1, 1]], motes: null, drone: false, petals: ['#ffd6e6', '#ffffff', '#ffc0d8'], leaves: ['#d9822b', '#b5651d', '#c9a227', '#a0391e'],
-    fly: ['#ffd23f', '#ff9ec4', '#ffffff'], firefly: '#ffe9a0', snow: '#ffffff', lamp: null, window: '#ffcf7a', flank: [['lantern', .075, .9], ['boxwood', .19, 1.1], ['rose', .81, 1.05], ['hydrangea', .925, 1.05]],
+    fly: ['#ffd23f', '#ff9ec4', '#ffffff'], firefly: '#ffe9a0', snow: '#ffffff', lamp: null, window: '#ffcf7a', panes: [[.335, .36], [.715, .36], [.335, .56], [.525, .56], [.715, .56], [.335, .77], [.715, .77]], pane: [.05, .08], flank: [['lantern', .075, .9], ['boxwood', .19, 1.1], ['rose', .81, 1.05], ['hydrangea', .925, 1.05]],
     night: '20,30,80', season: ['rgba(255,240,200,0)', 'rgba(255,226,120,.05)', 'rgba(255,150,50,.10)', 'rgba(200,228,255,.16)']
   };
   const THEMES = {
@@ -26,7 +26,7 @@
       dir: 'samurai/', stripes: 0, stones: true, pathPx: 3, frame: 'wall', sun: 'rgba(255,196,110,.2)', cool: 'rgba(70,30,90,.14)', vignette: 'rgba(22,8,10,.48)', cast: [20, 10, 8],
       lock: [16, 10, 8], signInk: '#2a1408', signHalo: 'rgba(255,240,214,.9)', signFont: '700 {s}px "Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",Georgia,serif',
       badge: { rim: '#e8c070', disc: 'rgba(28,10,10,.88)', water: '#5fb2ff', wilt: '#ff5a48', ripe: '#ffc640', ripeIn: '#3a1a08', ink: '#ffe6a0' },
-      mist: .07, glow: [['#ffc070', .22, 0, 0]], petals: ['#ffd1dc', '#ffc0cf', '#fbe3e8', '#ff9fb6'], leaves: ['#e0582a', '#c93a1e', '#f0a03a', '#b8281a'], lamp: '#ffb54a', window: '#ffc874',
+      mist: .07, glow: [['#ffc070', .22, 0, 0]], petals: ['#ffd1dc', '#ffc0cf', '#fbe3e8', '#ff9fb6'], leaves: ['#e0582a', '#c93a1e', '#f0a03a', '#b8281a'], lamp: '#ffb54a', window: '#ffc874', panes: [[.2, .65], [.33, .66], [.5, .67], [.68, .66], [.8, .65]], pane: [.07, .13],
       flank: [['lantern', .07, 1], ['azalea', .185, 1.05], ['boxwood', .815, 1.05], ['lantern', .93, 1]], night: '30,24,70'
     }),
     future: Object.assign({}, BASE, {
@@ -34,7 +34,7 @@
       bedLip: 'rgba(0,0,0,.6)', bedRim: 'rgba(95,243,255,.30)', frame: 'panel', lock: [2, 8, 22], holo: true, signInk: '#c8fbff', signHalo: 'rgba(0,30,40,.9)', signFont: '700 {s}px ui-monospace,Menlo,monospace',
       badge: { rim: '#5ff3ff', disc: 'rgba(4,20,30,.86)', water: '#5fd0ff', wilt: '#ff4a6a', ripe: '#ffd23f', ripeIn: '#062430', ink: '#fff3b0' },
       clouds: 0, mist: .05, glow: [['#6ab8ff', .16, 0, 0], ['#ff3aa0', .1, 1, 1]], motes: ['#5ff3ff', '#a8fbff', '#7cffd4'], drone: true, petals: ['#ffb8d8', '#ff9ccc', '#f7d6ff'], leaves: ['#ff8a3a', '#ff5a5a', '#ffc23a'],
-      fly: ['#5ff3ff', '#ff9ccc', '#a8fbff'], firefly: '#7ff8ff', snow: '#d8fbff', lamp: '#5ff3ff', window: '#ffd59a',
+      fly: ['#5ff3ff', '#ff9ccc', '#a8fbff'], firefly: '#7ff8ff', snow: '#d8fbff', lamp: '#5ff3ff', window: '#ffd59a', panes: [[.3, .47], [.52, .47], [.73, .47], [.3, .79], [.5, .79], [.73, .79]], pane: [.09, .1],
       flank: [['lantern', .07, 1], ['boxwood', .19, 1.05], ['azalea', .81, 1.05], ['lantern', .93, 1]], night: '10,16,60',
       season: ['rgba(120,255,220,.03)', 'rgba(80,200,255,.04)', 'rgba(255,120,80,.07)', 'rgba(170,220,255,.14)']
     })
@@ -199,10 +199,13 @@
     s = { cv, ox, oy, w, h, top: pic.h, cast: k === 1 ? null : castOf(cv, ox, oy, w, h, V.dpr) }; sprC.set(key, s); return s;
   }
   function struct(c, k, cx, fy, T) { const s = structSprite(k, Object.assign({}, Vref, { T })); if (s) c.drawImage(s.cv, cx - s.ox, fy - s.oy, s.w, s.h); }
-  function dog(c, x, y, s, time, dir) {
+  // the dog strolls through the front garden, sits down for a while and strolls back. pose pictures: foot line at the bottom, 1.25 x the height of the standing dog
+  function dog(c, x0, x1, y, s, time) {
+    const WALK = 13, SIT = 6, t = time % (2 * (WALK + SIT)), back = t >= WALK + SIT, q = back ? t - WALK - SIT : t, u = Math.min(1, q / WALK), dir = back ? -1 : 1, sits = q > WALK, x = back ? x1 + (x0 - x1) * u : x0 + (x1 - x0) * u;
     const p = scaled('dog', s * 1.15, s * .9, Vref.dpr); if (!p) return;
-    P.shadow(c, x + s * .06, y - s * .03, s * .42, s * .1, .6);
-    c.save(); c.translate(x, y - Math.abs(Math.sin(time * 7)) * s * .07); c.rotate(Math.sin(time * 7) * .04); if (dir < 0) c.scale(-1, 1); c.drawImage(p.cv, -p.w / 2, -p.h, p.w, p.h); c.restore();
+    const step = Math.floor(u * (x1 - x0) / (s * .3)) % 2, pose = scaled(sits ? 'dog_sit' : step ? 'dog_walk2' : 'dog_walk1', s * 4, p.h * 1.25, Vref.dpr), d = pose || p;
+    P.shadow(c, x + s * .1, y - s * .04, s * .42, s * .13, .6);
+    c.save(); c.translate(x, y - (!sits && step ? s * .02 : 0)); if (dir < 0) c.scale(-1, 1); c.drawImage(d.cv, -d.w / 2, -d.h, d.w, d.h); c.restore();
   }
   let Vref = { dpr: 1, T: 36 };
   const icon = (kind, i) => { const n = kind === 'plant' ? PLANTS[i] : i === 'path' ? (TH.stones ? 'stone' : 't_path') : i === 'dog' ? 'dog' : STRUCT[i]; return n ? 'assets/' + TH.dir + n + '.webp' : null; };
@@ -327,7 +330,7 @@
     for (const it of items) if (it.b && !(o.drag && o.drag.active && o.drag.from === it.i)) badge(c, it.b, it.bx, it.by, T * .1, it.p.yd, time);
     // a plant carried by the finger
     if (o.drag && o.drag.active) { const p = g.pl[g.at[o.drag.from]]; if (p) { const d = S.PL[p.t], s = sprite(d, Math.min(8, Math.floor(8 * Math.min(1, p.g / d.gt))), !!p.w, 1, V); if (s) { c.globalAlpha = .92; c.drawImage(s.cv, o.drag.x - s.ox, o.drag.y - s.oy * .9, s.w, s.h); c.globalAlpha = 1; } } }
-    if (g.dog) { const u = (g.tick % 900) / 900, a = u < .5 ? u * 2 : 2 - u * 2; dog(c, CW * (.14 + .72 * a), CH - T * .1, T * .78, time, u < .5 ? 1 : -1); }
+    if (g.dog) dog(c, CW * .1, CW * .66, CH - T * .1, T * .78, time);
     ambient(c, g, V, S, time, sea, wx);
     const drought = g.droughtUntil > g.tick && !S.hasStruct(g, 1);
     c.drawImage(lightOverlay(V, tn, sea, wx, drought), 0, 0, CW, CH);
@@ -367,7 +370,7 @@
     const { T, CW, CH } = V, dark = Math.min(1, tn.a / .2), hr = (g.tick % 1440) / 60;
     const lit = TH.lamp ? (TH.holo ? .45 + .55 * dark : dark) : 0;
     if (lit > .02) for (const [n, f, k] of TH.flank) if (n === 'lantern') { const fl = .85 + .15 * Math.sin(time * 6 + f * 40); P.light(c, TH.lamp, CW * f, CH - T * .62 * k, T * .55, T * .45, .55 * lit * fl); }
-    if (dark > .05) { const [x0, y0, w, h] = houseBox; for (let k = 0; k < 4; k++) P.light(c, TH.window, x0 + w * (.18 + k * .21), y0 + h * .62, w * .1, h * .16, .5 * dark); }
+    if (dark > .05) { const [x0, y0, w, h] = houseBox; for (const [px, py] of TH.panes) P.light(c, TH.window, x0 + w * px, y0 + h * py, w * TH.pane[0], h * TH.pane[1], .5 * dark); }
     if ((sea === 1 && dark > .1) || TH.motes) {
       const cols = TH.motes || [TH.firefly], N = TH.motes ? 16 : 12, a0 = TH.motes ? .35 + .4 * dark : dark;
       for (let k = 0; k < N; k++) { const x = H(k, 4, 9) * CW + Math.sin(time * .5 + k) * T * .6, y = V.OY + (CH - V.OY - V.HH * .5) * ((H(k, 5, 9) + time * .006 * (1 + H(k, 6, 9))) % 1), a = a0 * (.45 + .55 * Math.sin(time * 2 + k * 1.7)); if (a > .03) P.light(c, cols[k % cols.length], x, y, T * .09, T * .09, a); }
