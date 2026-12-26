@@ -29,9 +29,9 @@
   #ib2 svg { width:20px; height:20px; vertical-align:middle; }
   #banner b { color:var(--text); }
   #warns { position:absolute; left:6px; right:6px; top:4px; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:2; }
-  #warns .warn { align-self:flex-start; background:rgba(20,28,20,.82); color:#ffd27a; border-left:3px solid #ffd27a; border-radius:6px; padding:3px 8px; font-size:12px; line-height:1.25; max-width:100%; }
-  #warns .next { align-self:flex-start; background:rgba(8,20,24,.8); color:#d8f7ff; border-radius:6px; padding:3px 8px; font-size:12px; line-height:1.25; max-width:100%; }
-  #warns .next b { color:#9ff0c0; }
+  #warns .warn { align-self:flex-start; background:rgba(var(--gu-bg2-rgb,2,12,16),.86); color:#ffd27a; border-left:3px solid #ffd27a; border-radius:6px; padding:3px 8px; font-size:12px; line-height:1.25; max-width:100%; }
+  #warns .next { align-self:flex-start; background:rgba(var(--gu-bg2-rgb,2,12,16),.82); color:var(--text); border-radius:6px; padding:3px 8px; font-size:12px; line-height:1.25; max-width:100%; }
+  #warns .next b { color:var(--ok); }
   #warns .warn.soon { color:#ffb0a8; border-left-color:var(--danger); }
   #fabs { position:absolute; right:8px; bottom:6px; display:flex; flex-direction:row; gap:10px; z-index:2; }
   .fab { position:relative; width:46px; height:46px; border-radius:50%; border:2px solid rgba(255,255,255,.85); background:var(--panel); color:#fff; padding:0; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; }
@@ -52,7 +52,7 @@
   #ctx { height:74px; display:flex; flex-direction:column; justify-content:center; gap:6px; }
   .tray { align-items:stretch; height:74px; }
   .tray .grp { flex:none; writing-mode:vertical-rl; transform:rotate(180deg); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:center; padding:0 1px; }
-  .tray .btn { height:74px; padding:2px 4px; gap:0; justify-content:flex-start; position:relative; }
+  .tray .btn { height:70px; padding:2px 4px; gap:0; justify-content:flex-start; position:relative; }
   .tray img[data-ic] { object-fit:contain; }
   .btn img { width:44px; height:44px; display:block; pointer-events:none; }
   .tray .btn .nm { font-size:11px; line-height:1.1; }
@@ -66,7 +66,7 @@
   .btn.on { border-color:var(--accent); }
   .btn.lock { opacity:.45; }
   .btn.go { border-color:var(--ok); color:var(--ok); }
-  .tray { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; touch-action:pan-x; }
+  .tray { display:flex; gap:6px; overflow-x:auto; overflow-y:hidden; padding-bottom:4px; -webkit-overflow-scrolling:touch; touch-action:pan-x; }
   .tray .btn { flex:none; min-width:68px; }
   .sw { width:14px; height:14px; border-radius:50%; display:inline-block; margin-bottom:2px; border:1px solid rgba(255,255,255,.4); }
   #sheet { position:fixed; inset:0; z-index:6; display:none; flex-direction:column; background:var(--bg); padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 12px); }
@@ -105,6 +105,21 @@
   #rtag { position:absolute; left:0; right:0; top:2px; text-align:center; color:var(--gold); font-weight:700; font-size:12px; letter-spacing:1px; pointer-events:none; display:none; text-shadow:0 0 4px #000; }
   #sheet #bd h2 { text-transform:none; letter-spacing:0; font-size:13px; }
   #bd { max-height:46vh; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+  /* asset sheet (?demo) */
+  #demo { position:fixed; inset:0; z-index:20; overflow:auto; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; background:var(--bg); padding:0 calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 8px); }
+  .dhead { padding-top:calc(env(safe-area-inset-top) + 8px); }
+  .drow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px; } .drow b { flex:1; color:var(--accent); font-size:18px; }
+  .dbtn { min-height:44px; min-width:64px; padding:0 12px; background:var(--panel); border:1.5px solid var(--line); border-radius:10px; color:var(--text); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  .dbtn.on { border-color:var(--accent); color:var(--accent); }
+  #demo h2 { font-size:14px; margin:16px 0 6px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  #demo h3 { font-size:13px; margin:0 0 2px; }
+  .dgrid { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; }
+  .dline { display:flex; gap:2px; align-items:flex-end; }
+  #demo figure { margin:0; display:flex; flex-direction:column; align-items:center; gap:2px; max-width:100%; }
+  #demo figcaption { font-size:11px; color:var(--muted); }
+  #demo canvas { position:static; transform:none; box-shadow:none; border-radius:4px; touch-action:pan-x pan-y; }
+  .dmiss { width:44px; height:44px; border:2px dashed var(--danger); color:var(--danger); font-size:11px; display:flex; align-items:center; justify-content:center; }
+
   /* a phone held sideways: the garden on the left over the full height, everything else beside it */
   @media (orientation:landscape) and (max-height:540px) {
     #app { max-width:none; display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,390px); grid-template-rows:auto auto 1fr auto; gap:0 10px; padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 4px) calc(env(safe-area-inset-left) + 8px); }
@@ -160,10 +175,11 @@
 <script src="ui.js?6"></script>
 <script src="audio.js"></script>
 <script src="sounds.js"></script>
-<script src="sim.js?2"></script>
-<script src="art.js?2"></script>
+<script src="sim.js?3"></script>
+<script src="art.js?3"></script>
 <script src="paint.js"></script>
 <script src="painted.js?2"></script>
+<script src="demo.js?1"></script>
 <script>
 (function () {
   const S = Sim, W = S.W, H = S.H, PL = S.PL;
@@ -172,6 +188,8 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const $ = id => document.getElementById(id);
   const SAVE = 'cultivation-save';
+  // ?demo = asset sheet, ?demo=scene = one frozen garden (&theme=<id>); both read and write nothing of the player's
+  const QUERY = new URLSearchParams(location.search), DEMO = QUERY.has('demo') ? QUERY.get('demo') : null;
   const ELEV = 0.82;                       // 55 degrees elevation: the flat board is squashed to sin(55)
   let T = 36, CW = 0, CH = 0, dpr = 1, TH = 30, OY = 0, MX = 0, HHt = 0;
 
@@ -244,7 +262,7 @@
     for (const b of $('sheetIn').querySelectorAll('[data-pace]')) b.onclick = () => newGarden(b.dataset.pace);
   }
   function save() {
-    if (!g || rep) return;
+    if (!g || rep || DEMO !== null) return;
     try { localStorage.setItem(SAVE, JSON.stringify({ v: 'rules ' + g.rules, code: S.encodeReplay(g, pname), startMs, seen, finShown })); } catch (e) {}
   }
   // the garden is its replay code; a code of any rules version this file knows goes on under its own rules. A garden that cannot be read is put aside, never overwritten.
@@ -257,7 +275,7 @@
         g = r.g; startMs = +o.startMs || Date.now(); seen = o.seen | 0; finShown = !!o.finShown; return true;
       }
     } catch (e) {}
-    store(SAVE + '-aside', raw); return false;
+    const aside = store(SAVE + '-aside'); store(SAVE + '-aside' + (aside && aside !== raw ? '-' + Date.now() : ''), raw); return false;
   }
   let saveT = 0;
   function doAct(a) {
@@ -545,19 +563,21 @@
       '<p>' + (r.rank === 1 ? 'First place! ' : '') + (r.off ? 'You had the most points, but the garden missed the theme, and without the theme there is no first place. ' : '') + 'Prize: <b>' + r.coins + ' coins</b>.</p><h2>Your garden</h2>');
     openSheet(h, { wait: true }); play(r.rank === 1 ? 'first' : 'judged'); seen = g.res.length; save();
   }
+  // the shared end screen: heading and buttons stay in view, the leaderboard scrolls between them
   function showEnd() {
     finShown = true; save();
     const sc = S.score(g), code = S.encodeReplay(g, pname), row = { id: Date.now(), name: pname, score: sc, t: g.tick * 60, diff: g.difficulty, pace: g.pace, golds: g.res.filter(r => r.w <= S.FINALE && r.rank === 1).length, won: g.solved, code };
     board.push(row); trimBoard(); saveBoard();
-    const aunt = g.res[S.FINALE - 1];
-    let h = '<h1>The garden of the year</h1><p>The aunt\'s contest is over. ' + (aunt.rank === 1 ? 'You won the cup she never got. The villa is truly yours now.' : 'You came #' + aunt.rank + '. The cup went elsewhere, but the garden is yours.') + '</p>';
-    h += '<p>' + (g.solved ? 'The night visitor was <b>' + S.CULPRIT + '</b>, caught on your clues. +' + S.TUNE.solveBonus + ' points.' : 'Someone sneaked around the garden at night and you never caught them (' + g.clues + ' of ' + S.TUNE.solveClues + ' clues). The notebook hints it was ' + S.CULPRIT + '.') + '</p><h2>Score</h2><div class="res3">';
-    for (const r of S.scoreParts(g)) h += '<span>' + esc(r.name) + '</span><span>' + r.total + (r.bonus ? ' +' + r.bonus : '') + '</span><span>' + (r.rank ? '#' + r.rank : '') + '</span>';
-    h += '<span><b>Total</b></span><span><b>' + sc + '</b></span><span></span></div><div class="row" style="margin-top:10px"><button class="btn" id="cpB">Copy replay code</button><button class="btn" id="wtB">Watch replay</button><button class="btn" id="newB">New garden</button></div><h2>Leaderboard</h2><div id="bd"></div><p>The garden goes on: contests keep rotating and nothing more is added to the score.</p>';
-    openSheet(h, { wait: true });
-    $('cpB').onclick = ev => GameUI.copy(code, () => { ev.target.textContent = 'Copied'; setTimeout(() => { ev.target.textContent = 'Copy replay code'; }, 1500); });
-    $('wtB').onclick = () => { closeSheet(); startReplay(code); }; $('newB').onclick = () => { closeSheet(); GameUI.open('main'); };
-    renderBoard(row.id, $('bd'));
+    const aunt = g.res[S.FINALE - 1], back = () => { setPause('sheet', false); refreshUI(); };
+    setPause('sheet', true);
+    GameUI.end({
+      title: 'The garden of the year', won: aunt.rank === 1,
+      text: 'The aunt\'s contest is over. ' + (aunt.rank === 1 ? 'You won the cup she never got. The villa is truly yours now.' : 'You came #' + aunt.rank + '. The cup went elsewhere, but the garden is yours.') + ' The garden goes on; nothing more is added to the score.',
+      tip: g.solved ? 'The night visitor was ' + S.CULPRIT + ', caught on your clues. +' + S.TUNE.solveBonus + ' points.' : 'You never caught the night visitor (' + g.clues + ' of ' + S.TUNE.solveClues + ' clues). The notebook hints it was ' + S.CULPRIT + '.',
+      rows: S.scoreParts(g).map(r => [r.name + (r.rank ? ' (#' + r.rank + ')' : ''), r.total + (r.bonus ? ' +' + r.bonus : '')]).concat([['Total', sc, 'tot']]),
+      code, watch: c => { back(); startReplay(c); }, board: el => renderBoard(row.id, el),
+      again: back, againLabel: 'Back to the garden', menu: () => { setPause('sheet', false); GameUI.open('main'); }
+    });
   }
 
   // ---------- replay ----------
@@ -650,7 +670,7 @@
         if (g.res.length > seen && !pauseBy.menu && $('sheet').style.display !== 'flex') { resultSheet(); }
         else if (g.finished && !finShown && $('sheet').style.display !== 'flex' && !pauseBy.menu) showEnd();
         if (n > 0 && g.tick % 20 === 0) refreshCtx();
-        saveT += dt; if (saveT > 20) { saveT = 0; save(); }
+        saveT += dt; if (saveT > 3) { saveT = 0; save(); }
       }
     }
     hear(dt); banner(); draw();
@@ -664,11 +684,41 @@
   Art.init(S);
   // Art style (render only): painted (default), samurai, future (picture sets in assets/<style>/) or classic (drawn in code).
   const LOOKS = ['future', 'samurai', 'painted', 'classic'];
-  let theme = LOOKS.includes(store('cultivation-art')) ? store('cultivation-art') : 'future', readyFor = '';
+  const wanted = DEMO === null ? null : QUERY.get('theme') === 'retro' ? 'classic' : QUERY.get('theme');
+  let theme = [wanted, store('cultivation-theme'), store('cultivation-art')].find(v => LOOKS.includes(v)) || 'future', readyFor = '';   // cultivation-art: the key of earlier versions
   function applyTheme() { document.body.dataset.art = theme; if (theme === 'classic') Art.setSkin(null); else { Painted.use(theme); Painted.clear(); Art.setSkin(Painted); } }
-  function setTheme(v) { theme = LOOKS.includes(v) ? v : 'future'; store('cultivation-art', theme); applyTheme(); if (g) { lastCtx = ''; refreshUI(); draw(); } }
+  function setTheme(v) { theme = LOOKS.includes(v) ? v : 'future'; if (DEMO === null) store('cultivation-theme', theme); applyTheme(); if (g) { lastCtx = ''; refreshUI(); draw(); } }
   applyTheme();
   Paint.onLoad(() => { if (theme !== 'classic' && readyFor !== theme && Painted.ready()) { readyFor = theme; Art.setSkin(Painted); if (g) { lastCtx = ''; refreshUI(); draw(); } } });   // swap the drawn tray icons for the pictures
+  const THEME_LIST = [{ v: 'future', l: 'Future samurai' }, { v: 'samurai', l: 'Samurai' }, { v: 'painted', l: 'Cottage garden' }, { v: 'classic', l: 'Retro' }];
+  // games named in a foreign replay code, with the way there
+  const KIN = { CS: ['Conquering Settlers', 'conquering-settlers'], ST: ['Col Strat', 'col-strat'], SC: ['Castle Storm', 'castle-storm'], SK: ['Card Skirmish', 'card-skirmish'] };
+  function deviceInfo() {
+    const p = document.createElement('div'); p.style.cssText = 'position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(p);
+    const s = getComputedStyle(p), safe = [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].join(' '); p.remove();
+    return 'screen ' + screen.width + 'x' + screen.height + '\nviewport ' + innerWidth + 'x' + innerHeight + '\ndpr ' + window.devicePixelRatio + ' (drawn at ' + dpr + ')\nsafe area ' + safe + '\ntile ' + T + ' px, garden minute ' + (g ? g.tick : 0);
+  }
+  // ---------- demo scene and asset sheet ----------
+  function demo() {
+    if (DEMO === 'scene') {
+      g = Demo.scene(S); document.body.style.pointerEvents = 'none';
+      const still = () => { resize(); clockT = 12; updFabs(); refreshUI(); refreshInfo(true); $('score').innerHTML = 'Score <b>' + S.judge(g).total + '</b>'; banner(); draw(); };
+      $('ib2').innerHTML = SPK + '<path d="M16.500 8.500a5 5 0 0 1 0 7"/></svg>';
+      still(); Paint.onLoad(still); (function loop() { GameUI.raf(loop); banner(); draw(); })();
+      return;
+    }
+    resize();
+    const icons = () => {
+      const l = S.PL.map(p => [p.n, Art.icon(p.i, 44)]);
+      for (const k of [1, 2, 3, 'path', 'dog']) l.push([typeof k === 'number' ? S.STRUCT[k].n : k, Art.structIcon(k, 44)]);
+      l.push(['prize feed', ROSETTE]);
+      for (const [n, q] of [['menu', '#gear svg'], ['sound', '#ib2 svg'], ['water all', '#fabW svg'], ['harvest all', '#fabH svg']]) { const e = document.querySelector(q); if (e) { const c = e.cloneNode(true); c.setAttribute('width', 32); c.setAttribute('height', 32); c.style.cssText = n.indexOf('all') > 0 ? 'background:#2a7fc4;border-radius:50%;padding:3px' : 'color:var(--text)'; l.push([n, c]); } }
+      return l;
+    };
+    drawMute();
+    Demo.sheet({ S, Art, Paint, Painted, themes: THEME_LIST, setTheme, theme, view: () => Art.view, icons });
+  }
+  if (DEMO !== null) { demo(); return; }
   if (!load()) { g = S.newGame({ difficulty, pace, name: pname }); startMs = Date.now(); }
   $('banner').onclick = () => { if (!rep) openJudge(); };
   resize(); refreshUI(); banner();
@@ -682,14 +732,17 @@
       { id: 'diff', type: 'seg', label: 'Difficulty (rivals, setbacks)', hint: 'Applies to the next garden. Scores are tagged with it.', def: 'normal',
         options: Object.keys(S.DIFFICULTY).map(k => ({ v: k, l: k })), get: () => difficulty, set: v => { difficulty = v; store('cultivation-difficulty', v); } }
     ],
-    video: { label: 'Theme', def: 'future', hint: 'Future samurai: a garden of the plasma-katana age at twilight. Samurai: a garden in feudal Japan. Cottage garden: afternoon sun. Retro: the drawn cottage garden.', styles: [{ v: 'future', l: 'Future samurai' }, { v: 'samurai', l: 'Samurai' }, { v: 'painted', l: 'Cottage garden' }, { v: 'classic', l: 'Retro' }], get: () => theme, set: setTheme },
+    video: { label: 'Theme', def: 'future', hint: 'Future samurai: a garden of the plasma-katana age at twilight. Samurai: a garden in feudal Japan. Cottage garden: afternoon sun. Retro: the drawn cottage garden.', styles: THEME_LIST, get: () => theme, set: setTheme },
     canContinue: () => !!g && !rep && (g.tick > 0 || g.log.length > 0),
     cont: () => { refreshUI(); },
     play: () => askPace(),
     renderBoard: (el, id) => renderBoard(id, el),
-    loadReplay: code => { const dr = S.decodeReplayWhy(code), rp = dr.rp; return rp ? { label: rp.name + ', ' + rp.difficulty + ', ' + rp.pace + ', ' + Math.ceil(rp.end / 1440) + ' days' } : { err: dr.err }; },
+    loadReplay: code => {
+      const dr = S.decodeReplayWhy(code), rp = dr.rp, kin = KIN[(/^\s*([A-Z]{2})\d+\./.exec(code) || [])[1]];
+      return rp ? { label: rp.name + ', ' + rp.difficulty + ', ' + rp.pace + ', ' + Math.ceil(rp.end / 1440) + ' days' } : kin ? { err: dr.err, href: '../' + kin[1] + '/', hrefText: 'Open ' + kin[0] } : { err: dr.err };
+    },
     watchReplay: code => startReplay(code),
-    deviceInfo: () => 'tick ' + (g ? g.tick : 0) + ', dpr ' + dpr + ', tile ' + T + ' px',
+    deviceInfo,
     beforeWipe: () => { try { localStorage.removeItem(SAVE); } catch (e) {} g = null; window.removeEventListener('pagehide', save); },
     onOpen: () => setPause('menu', true), onClose: () => setPause('menu', false)
   });

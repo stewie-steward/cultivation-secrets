@@ -188,6 +188,25 @@ ok(!/Math\.(random|pow|hypot|sin|cos|tan|atan2?|exp|log)\b|Date\.now|performance
   const r = S.newReplay(S.decodeReplay(S.encodeReplay(m, 'x'))); ok(r.rp.acts.length === 2 && r.rp.rules === 2, 'market moves are in the code'); m.ev = []; run(m, 4 * DAY); eq([m.fed, S.judge(m).prize], [0, 0], 'a new week starts without prize plants');
 }
 
+// --- the hash sees what a night visit left behind
+{
+  const g = fresh(); g.sab.push({ tiles: [70], got: false }); const h = S.hash(g); g.sab[0].got = true; ok(S.hash(g) !== h, 'hash sees a used clue');
+}
+// --- nothing bought and given back ever earns coins or keeps a free thing
+{
+  const g = fresh(); clean(g); cash(g); g.tick = 3 * WEEK; g.pages = 2; let c = g.coins;
+  const loop = (name, make, undo) => { for (let k = 0; k < 20; k++) { ok(!S.apply(g, make), name + ' bought'); ok(!S.apply(g, undo), name + ' given back'); } ok(g.coins < c && g.pl.length === 0 && g.sv.every(v => !v) && !g.ground.includes(2), name + ': no gain, nothing left over'); c = g.coins; };
+  for (const p of PL.filter(p => !p.rare)) loop(p.id, { t: 'plant', p: p.i, x: 0, y: 9 }, { t: 'remove', x: 0, y: 9 });
+  for (const b of [1, 2, 3]) loop(S.STRUCT[b].id, { t: 'build', b, x: 0, y: 9 }, { t: 'remove', x: 0, y: 9 });
+  loop('path', { t: 'path', x: 0, y: 9 }, { t: 'path', x: 0, y: 9 }); loop('path taken up', { t: 'path', x: 0, y: 9 }, { t: 'remove', x: 0, y: 9 });
+}
+// --- the demo scene of the page builds with these rules and is the same every time
+{
+  const D = require('../demo.js'); eq(S.hash(D.scene(S)), S.hash(D.scene(S)), 'demo scene is the same every time'); const g = D.scene(S);
+  ok(g.pl.length > 40 && g.pl.every(p => g.at[p.y * W + p.x] >= 0 && !g.sv[p.y * W + p.x]), 'demo scene: every plant on its own tile');
+  for (const w of [1, 6]) ok(S.judge(D.specimen(S, w)).J.length === 3, 'specimen board ' + w); for (const l of D.LIGHTS) ok(S.judge(D.lit(S, l)).J.length === 3, 'light board ' + l[0]);
+}
+
 // --- every difficulty runs the month
 for (const d of Object.keys(S.DIFFICULTY)) { const g = S.newGame({ seed: 3, difficulty: d }); run(g, 4 * WEEK + 1); ok(g.finished && g.res.length === 4, d + ': month runs'); }
 console.log(fail ? fail + ' of ' + n + ' checks FAILED' : 'all ' + n + ' checks pass');

@@ -452,7 +452,11 @@
     mix(g.tick); mix(g.rs); mix(g.coins); mix(g.pours); mix(g.weeded); mix(g.pages); mix(g.cleared); mix(g.clues); mix(g.dog ? 1 : 0); mix(g.droughtUntil); mix(g.rivalBoost); mix(g.finished ? 1 : 0);
     for (let i = 0; i < N; i++) { mix(g.ground[i]); mix(g.deco[i]); mix(g.sv[i]); mix(g.at[i]); }
     for (const p of g.pl) { mix(p.t); mix(p.x); mix(p.y); mix(p.g); mix(p.wet); mix(p.w); mix(p.ye); mix(p.yd); if (g.rules >= 2) mix(p.pz | 0); }
-    if (g.rules >= 2) { mix(g.rules); mix(g.fed); }
+    if (g.rules >= 2) {                       // older gardens keep the hash they were frozen with
+      mix(g.rules); mix(g.fed); mix(g.dm); mix(g.solved ? 1 : 0);
+      for (const s of g.sab) { mix(s.got ? 1 : 0); for (const i of s.tiles) mix(i); }
+      for (const t of g.themes) mix(THEMES.findIndex(q => q.id === t));
+    }
     for (const e of g.ev) { mix(e.at); mix(e.k.length); } for (const r of g.res) { mix(r.total); mix(r.rank); }
     return h >>> 0;
   }

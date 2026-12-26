@@ -4,7 +4,7 @@ A cozy garden game for the browser, built for phones (iPhone home-screen web app
 
 **Play:** https://stewie-steward.github.io/cultivation-secrets/
 
-**Theme:** Settings > Video: Future samurai (default), Cottage garden (afternoon sun), Samurai (a garden in Sengoku Japan: moss, raked gravel and stepping stones, a koi pond, a tea pavilion and a samurai manor), Future samurai (the same garden in the plasma-katana age at twilight: glowing beds, light-strip fences, a robot shiba and a garden drone) or Retro (drawn in code). The plants are the same species with the same colours in every style, so judging is the same.
+**Theme:** Settings > Video: Future samurai (default: a garden of the plasma-katana age at twilight, with glowing beds, light-strip fences, a robot shiba and a garden drone), Cottage garden (afternoon sun), Samurai (a garden in Sengoku Japan: moss, raked gravel and stepping stones, a koi pond, a tea pavilion and a samurai manor) or Retro (drawn in code). The plants are the same species with the same colours in every style, so judging is the same.
 
 ## How it works
 - **Time**: one garden minute is one real minute (pace "real time"). A week is a week. You check in two to six times a day for a few minutes; the garden keeps growing while you are away (up to 3 days at a time). A month of real time unlocks everything. Pace "quick" runs one garden hour per second while the page is open, to try the game out. Every new garden begins with this choice. A line on the board always says what happens next and when; in real time it names the time on your own clock, and the light in the garden follows your own day.
@@ -35,8 +35,11 @@ After week 4 the garden goes on with rotating contests; the score is set by the 
 - **Leaderboard and replays**: finishing the aunt's contest puts your score (tagged with difficulty and pace) on the leaderboard on this device, with a replay code that plays the whole month back.
 - **Rules versions**: a garden keeps the rules it was started with, for as long as it lives. Gardens and replay codes of rules 1 (`CU1`) go on and play as before: without the market, with the older weights of the judges. New gardens use rules 2 (`CU2`).
 
+## Looking at the art
+Add `?demo` to the address for every picture, plant, effect and light of the chosen theme, or `?demo=scene` for one composed garden (`&theme=future`, `samurai`, `painted` or `retro`). Neither touches your garden, leaderboard or settings.
+
 ## Tests
 `node test/rules.js` (rule checks, replay round trip, determinism, gardens of rules 1 frozen in `test/gardens`) and `node test/balance.js` (bot gardeners of `test/bots.js`: careless, one kind only, tidy without the theme, following the theme). No build step, no dependencies.
 
 ## Files
-`sim.js` rules (no DOM, no clock), `art.js` drawing (Retro theme, cached ground layer, plant sprites, ambient animation, tap effects), `painted.js` the three painted themes (one renderer, picture sets in `assets/<style>/`: blended ground, cast shadows, depth sorting, light and weather), `paint.js` picture loading and glows, `index.html` page, panel and input, `audio.js` and `sounds.js` the sounds, `ui.js` the shared game-kit shell (do not edit).
+`sim.js` rules (no DOM, no clock), `art.js` drawing (Retro theme, cached ground layer, plant sprites, ambient animation, tap effects), `painted.js` the three painted themes (one renderer, picture sets in `assets/<style>/`: blended ground, cast shadows, depth sorting, light and weather), `paint.js` picture loading and glows, `index.html` page, panel and input, `audio.js` and `sounds.js` the sounds, `ui.js` menu and settings, `demo.js` the asset sheet and demo scene.

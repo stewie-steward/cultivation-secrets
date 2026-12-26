@@ -111,6 +111,10 @@
     s = { cv, ox, oy, w: w / dpr, h: h / dpr }; cache.set(key, s); return s;
   }
   const cache = new Map(), iconCache = new Map();
+  // single things as the board draws them (asset sheet)
+  Art.sprite = (i, f8, wl, v) => { skin = Art.skin && Art.skin.ready() ? Art.skin : null; return sprite(S.PL[i], f8, wl, v); };
+  Art.struct = (c, k, cx, fy, T, time) => { skin = Art.skin && Art.skin.ready() ? Art.skin : null; drawStruct(c, k, cx, fy, T, time); };
+  Art.dog = (c, x, y, s, time) => { skin = Art.skin && Art.skin.ready() ? Art.skin : null; if (skin) skin.dog(c, x - s * .7, x + s * .7, y, s, time); else drawDog(c, x, y, s, time, 1); };
   // small picture of a plant for the plant tray (data url)
   Art.icon = function (i, px) {
     if (Art.skin && Art.skin.ready()) return Art.skin.icon('plant', i);
@@ -376,7 +380,10 @@
     if (fxs.length > 160) fxs.splice(0, fxs.length - 160);
   };
   Art.fxStep = function (dt) { for (let i = fxs.length - 1; i >= 0; i--) { const p = fxs[i]; p.t += dt; if (p.t >= p.life) { fxs.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.type === 'coin') p.vy *= .94; } };
+  Art.drawFx = drawFx;
+  Art.fxOff = false;                               // the asset sheet draws boards without the tap effects
   function drawFx(c) {
+    if (Art.fxOff) return;
     for (const p of fxs) {
       const a = clamp(1 - p.t / p.life, 0, 1);
       if (p.type === 'coin') { c.globalAlpha = Math.min(1, a * 1.6); c.font = '800 ' + Math.floor(V.T * .38) + 'px system-ui'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(80,45,0,.85)'; c.strokeText(p.text, p.x, p.y); c.fillStyle = p.col; c.fillText(p.text, p.x, p.y); }
