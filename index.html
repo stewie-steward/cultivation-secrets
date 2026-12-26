@@ -172,7 +172,7 @@
 </div>
 <div id="toast"></div>
 <div id="sheet"><div class="in" id="sheetIn"></div><div class="ft" id="sheetFt"></div></div>
-<script src="ui.js?6"></script>
+<script src="ui.js?7"></script>
 <script src="audio.js"></script>
 <script src="sounds.js"></script>
 <script src="sim.js?3"></script>
@@ -723,6 +723,7 @@
   $('banner').onclick = () => { if (!rep) openJudge(); };
   resize(); refreshUI(); banner();
   GameUI.init({
+    assetSheet: true,
     title: 'Cultivation Secrets', version: S.VERSION + ' · cultivation secrets', keyPrefix: 'cultivation-',
     replayHint: 'Paste a replay code (' + S.CODE + '.…)', quitKeepsGame: true, onQuit: save,
     sound: { test: lv => GameAudio.test('first', lv) }, onSaved: () => drawMute(),
