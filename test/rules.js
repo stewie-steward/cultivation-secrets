@@ -150,11 +150,11 @@ ok(!/Math\.(random|pow|hypot|sin|cos|tan|atan2?|exp|log)\b|Date\.now|performance
 {
   const bot = seed => { const g = S.newGame({ seed, difficulty: 'hard', name: 'Test' }); for (let t = 0; t < WEEK * 4 + 100; t++) { if (t % 400 === 0) { for (let i = 0; i < S.N; i++) { const x = i % W, y = (i / W) | 0; if (g.deco[i]) A(g, { t: 'weed', x, y }); else if (g.ground[i] === 0 && S.week(g) >= S.ZONE_WEEK(y) && g.coins > 120) A(g, { t: 'clear', x, y }); else if (g.ground[i] === 1 && g.at[i] < 0 && !g.sv[i]) A(g, { t: 'plant', p: (x * 3 + y + t / 400) % 7 | 0, x, y }); } A(g, { t: 'waterall' }); A(g, { t: 'harvestall' }); } S.tick(g); } return g; };
   const g = bot(7), g2 = bot(7); eq(S.hash(g), S.hash(g2), 'same inputs give the same state'); ok(S.hash(bot(8)) !== S.hash(g), 'another seed differs');
-  const code = S.encodeReplay(g, 'Test'); ok(/^CU2\.[0-9a-z]+\.\d\d\.[0-9a-z]+\.Test\./.test(code) && !/\s/.test(code), 'replay code looks right (' + code.length + ' chars, ' + g.log.length + ' actions)');
+  const code = S.encodeReplay(g, 'Test'); ok(/^CU3\.[0-9a-z]+\.\d\d\.[0-9a-z]+\.Test\./.test(code) && !/\s/.test(code), 'replay code looks right (' + code.length + ' chars, ' + g.log.length + ' actions)');
   const rp = S.decodeReplay(code); ok(rp && rp.end === g.tick && rp.acts.length === g.log.length && rp.name === 'Test' && rp.difficulty === 'hard', 'code decodes');
   const r = S.newReplay(rp); let k = 0; while (S.replayTick(r) && k++ < 1e6) {} eq(S.hash(r.g), S.hash(g), 'replay reaches the identical state'); eq(S.score(r.g), S.score(g), 'and the same score');
   eq(S.decodeReplay(' ' + code.slice(0, 40) + '\n' + code.slice(40) + ' ') !== null, true, 'spaces and line breaks from a chat are ignored');
-  for (const bad of ['', 'hello', 'CS8.abc.def', 'CU3.1.00.5.x.', 'SC6.1.2.3.4.5', 'CU0.1.00.5.x.', 'CU1.zz.99.1.x.', 'CU1.1.00.5.x.q,0,c.1', 'CU1.1.00.5.x.5,0,z.1.1']) { let e = null; try { e = S.decodeReplayWhy(bad); } catch (x) { e = 'threw'; } ok(e && e.err, 'bad code rejected without throwing: ' + bad.slice(0, 20)); }
+  for (const bad of ['', 'hello', 'CS8.abc.def', 'CU4.1.00.5.x.', 'SC6.1.2.3.4.5', 'CU0.1.00.5.x.', 'CU1.zz.99.1.x.', 'CU1.1.00.5.x.q,0,c.1', 'CU1.1.00.5.x.5,0,z.1.1']) { let e = null; try { e = S.decodeReplayWhy(bad); } catch (x) { e = 'threw'; } ok(e && e.err, 'bad code rejected without throwing: ' + bad.slice(0, 20)); }
   ok(/another game/.test(S.decodeReplayWhy('CS8.x.y.z').err) && /older/.test(S.decodeReplayWhy('CU0.1.00.5.x.').err), 'foreign and old codes are named');
   // a save in the middle: the replay of a code made mid game continues identically
   const m = S.newGame({ seed: 5 }); run(m, 3000); A(m, { t: 'waterall' }); A(m, { t: 'plant', p: 0, x: 0, y: 9 }); run(m, 77);
@@ -185,7 +185,24 @@ ok(!/Math\.(random|pow|hypot|sin|cos|tan|atan2?|exp|log)\b|Date\.now|performance
   const m = fresh(); clean(m); cash(m); m.themes[0] = 'warm'; put(m, 'poppy', 0, 9); put(m, 'daisy', 1, 9); put(m, 'tulip', 2, 9); mature(m); const F = x => S.act(m, { t: 'feed', x, y: 9 });
   ok(/day 4/.test(F(0)), 'no market before day 4'); m.tick = 3 * DAY; m.pl[2].g = 5; ok(/grown/.test(F(2)), 'only grown plants'); const j0 = S.judge(m), c0 = m.coins; eq([F(0), F(1)], ['', ''], 'feed two'); ok(/already/.test(F(0)), 'once a week');
   eq(c0 - m.coins, 10 + 20, 'the second one is dearer'); eq(S.judge(m).prize, 2 + 1, 'two points on theme, one off theme'); ok(S.judge(m).total > j0.total, 'the judges see it');
-  const r = S.newReplay(S.decodeReplay(S.encodeReplay(m, 'x'))); ok(r.rp.acts.length === 2 && r.rp.rules === 2, 'market moves are in the code'); m.ev = []; run(m, 4 * DAY); eq([m.fed, S.judge(m).prize], [0, 0], 'a new week starts without prize plants');
+  const r = S.newReplay(S.decodeReplay(S.encodeReplay(m, 'x'))); ok(r.rp.acts.length === 2 && r.rp.rules === 3, 'market moves are in the code'); m.ev = []; run(m, 4 * DAY); eq([m.fed, S.judge(m).prize], [0, 0], 'a new week starts without prize plants');
+}
+
+// --- rules 2 gardens go on as they were
+for (const f of JSON.parse(fs.readFileSync(path.join(__dirname, 'gardens/rules2.json'), 'utf8'))) {
+  const now = g => ({ hash: S.hash(g), tick: g.tick, week: S.week(g), coins: g.coins, plants: g.pl.length, score: S.score(g), pages: g.pages, judge: S.judge(g).total, theme: S.themeOf(g, S.week(g)), ranks: g.res.map(r => r.total + '#' + r.rank).join(' ') });
+  const rp = S.decodeReplay(f.code), r = S.newReplay(rp); while (S.replayTick(r)) {} const g = r.g; eq([rp.rules, g.rules, now(g)], [2, 2, f.now], 'rules 2 garden is the same');
+  ok(/Unknown/.test(S.apply(g, { t: 'stall' })), 'no offers of the day in a rules 2 garden');
+  for (let t = 0; t < 2 * WEEK; t++) { if (t % 480 === 0) { A(g, { t: 'waterall' }); A(g, { t: 'harvestall' }); } S.tick(g); } eq(now(g), f.later, 'and two weeks later too');
+}
+// --- rules 3: the wish of a judge, the offer of the day, swapping two plants
+{
+  const g = fresh({ seed: 8 }); ok(g.wish === null, 'no wish in week 1'); clean(g); cash(g); g.tick = WEEK - 1; g.ev = []; S.tick(g);
+  ok(g.wish && PL[g.wish.p].wk <= 2 && PL[g.wish.p].k !== 't' && g.wish.n >= 2, 'week 2 has a wish that can be grown');
+  ok(!S.wishMet(g) && S.judge(g).noWish, 'not met in an empty garden'); for (let x = 0; x < g.wish.n; x++) put(g, PL[g.wish.p].id, x, 9); mature(g); ok(S.wishMet(g) && !S.judge(g).noWish, 'met with the plants grown');
+  ok(/day 4/.test(S.apply(g, { t: 'stall' })), 'no offer before day 4'); g.tick = WEEK + 3 * DAY; const j = S.judge(g).bonus, c = g.coins; eq([S.act(g, { t: 'stall' }), S.stallOf(g)], ['', 0], 'buy the offer'); eq([c - g.coins, S.judge(g).bonus - j], [100, 2], 'price and points'); ok(/already/.test(S.apply(g, { t: 'stall' })), 'once a day'); g.tick += DAY; ok(S.apply(g, { t: 'stall' }) === '', 'another one next day');
+  put(g, 'poppy', 0, 10); put(g, 'daisy', 1, 10); eq(S.act(g, { t: 'swap', fx: 0, fy: 10, x: 1, y: 10 }), '', 'swap'); eq([S.plantAt(g, S.ix(0, 10)).t, S.plantAt(g, S.ix(1, 10)).t], [PI.daisy, PI.poppy], 'places changed'); ok(S.apply(g, { t: 'swap', fx: 0, fy: 10, x: 8, y: 8 }) !== '', 'needs two plants');
+  eq(S.decodeReplay(S.encodeReplay(g, 'x')).acts.map(a => a[2].t), ['stall', 'swap'], 'new moves are in the code');
 }
 
 // --- the hash sees what a night visit left behind

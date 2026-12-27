@@ -4,7 +4,7 @@
   'use strict';
   // Two sets of rules live side by side: every garden keeps the rules it was started with (g.rules), in its save, its replay code and its contests.
   // A garden runs for weeks, so new rules are only for new gardens; everything marked `g.rules >= 2` leaves older gardens untouched, down to the last random number.
-  const RULES = 2, VERSION = 'rules 2', CODE = 'CU2';
+  const RULES = 3, VERSION = 'rules 3', CODE = 'CU3';
   const W = 9, H = 11, N = W * H, DT = 1;          // DT: tick length in garden minutes (the page maps it to real time)
   const DAY = 1440, WEEK = 10080, WARN = 720, POURCAP = 36, FINALE = 4;
   const DIFFICULTY = { relaxed: 0, normal: 1, hard: 2 };
@@ -91,6 +91,10 @@
   // rules 2: the theme counts more, without it there is no first place, and the market brings prize feed on days 4 to 7 of each week
   const RIVAL_BASE2 = [67, 74, 82, 85], THEME_MIN = 30;
   const MARKET = { day: 3, step: 10, top: 4, count: 5 };          // feed number n of a week costs step x min(week, top) x n; the best `count` prize plants bring points
+  // rules 3: from week 2 one judge wishes for a plant that the garden does not have yet (without it there is no first place), and the market has a
+  // different offer on each of days 4 to 7 (more points for this contest); the other gardeners are a little better for it
+  const WISH = { f: 4, b: 2 }, RIVAL_UP = 2;
+  const STALL = [{ id: 'mulch', n: 'Bark mulch' }, { id: 'bunting', n: 'Bunting' }, { id: 'urns', n: 'Stone urns' }, { id: 'tea', n: "Judges' tea" }], STALL_POINTS = 2, STALL_PRICE = 50;
   const FIRST = ['warm', 'formal', 'cottage'];                    // themes that make sense with the flowers of week 1
   const RANK_COINS = [80, 50, 30, 10, 10], RANK_BONUS = [20, 10, 5, 0, 0];
   const TUNE = { startCoins: 70, startPours: 24, pourEvery: 20, weedEvery: 30, weedDen: [60, 100, 90, 160], clearBase: 8, clearStep: 2, clearMax: 70, yieldCap: 3, solveClues: 2, solveBonus: 15, clueCoins: 10 };
@@ -129,7 +133,7 @@
     o = o || {};
     const seed = (o.seed != null ? o.seed : Math.floor(Math.random() * 4294967295)) >>> 0;   // Math.random only picks a default seed
     const difficulty = DIFFICULTY[o.difficulty] != null ? o.difficulty : 'normal', pace = PACES[o.pace] != null ? o.pace : 'real';
-    const g = { seed, difficulty, pace, dm: DIFFICULTY[difficulty], rules: o.rules === 1 ? 1 : RULES, rs: seed ^ 0x5bd1e995, tick: 0, over: false, finished: false, name: o.name || 'Gardener',
+    const g = { seed, difficulty, pace, dm: DIFFICULTY[difficulty], rules: o.rules === 1 || o.rules === 2 ? o.rules : RULES, rs: seed ^ 0x5bd1e995, tick: 0, over: false, finished: false, name: o.name || 'Gardener',
       coins: TUNE.startCoins, pours: TUNE.startPours, ground: new Array(N).fill(0), deco: new Array(N).fill(0), sv: new Array(N).fill(0), at: new Array(N).fill(-1), pl: [],
       cleared: 0, weeded: 0, pages: 0, dog: false, clues: 0, fed: 0, sab: [], ev: [], droughtUntil: 0, rivalBoost: 0, themes: [], res: [], log: [], finishScore: 0, solved: false, rare: 0 };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g.ground[ix(x, y)] = ZONE_WEEK(y) === 1 ? 1 : 0;
@@ -140,6 +144,7 @@
     for (let i = ids.length - 1; i > 0; i--) { const j = ri(g, i + 1), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
     if (g.rules >= 2 && FIRST.indexOf(ids[0]) < 0) { const j = ids.findIndex(t => FIRST.indexOf(t) >= 0), t = ids[0]; ids[0] = ids[j]; ids[j] = t; }      // week 1 has flowers only
     g.themes = ids.slice(0, 3).concat(['aunt']).concat(ids.slice(3));
+    if (g.rules >= 3) { g.wish = null; g.stall = []; }
     scheduleWeek(g, 1);
     return g;
   }
@@ -152,7 +157,19 @@
       g.ev.push({ k: kind, at: (w - 1) * WEEK + e[1] * DAY + e[2] * 60, w });
     }
     g.ev.sort((a, b) => a.at - b.at);
+    if (g.rules >= 3 && w >= 2) g.wish = pickWish(g, w);
   }
+  // the wish: a plant that is open this week and that the garden has least of (a tree would not be grown in time)
+  function pickWish(g, w) {
+    const th = themeOf(g, w), have = t => g.pl.filter(p => p.t === t).length;
+    const fit = d => th === 'warm' ? !!WARM[d.hue] : th === 'cool' ? !!COOL[d.hue] || d.hue === -2 : th === 'tall' ? d.k === 'b' : th === 'bloom' ? d.k === 'f' : true;
+    let l = PL.filter(d => d.k !== 't' && !d.rare && d.wk <= w && (!d.pg || g.pages >= d.pg) && fit(d)).map(d => d.i);
+    const min = Math.min(...l.map(have)); l = l.filter(t => have(t) === min);
+    const t = l[ri(g, l.length)];
+    return { p: t, n: min + WISH[PL[t].k] };
+  }
+  const wishHave = g => g.wish ? g.pl.filter(p => p.t === g.wish.p && !p.w && p.g >= PL[p.t].gt).length : 0;
+  const wishMet = g => !g.wish || wishHave(g) >= g.wish.n;
   function warnings(g) { return g.ev.filter(e => g.tick >= e.at - WARN && g.tick < e.at).map(e => ({ k: e.k, at: e.at, in: e.at - g.tick, text: EVN[e.k] })); }
 
   // ---------- judging (pure, integer) ----------
@@ -169,6 +186,8 @@
     return v.sort((a, b) => b - a).slice(0, MARKET.count).reduce((a, b) => a + b, 0);
   }
   const marketOpen = g => g.rules >= 2 && day(g) % 7 >= MARKET.day;
+  const stallOf = g => g.rules >= 3 && marketOpen(g) ? day(g) % 7 - MARKET.day : -1;            // today's offer, or -1
+  const stallCost = g => STALL_PRICE * Math.min(week(g), MARKET.top);
   const feedCost = g => MARKET.step * Math.min(week(g), MARKET.top) * (g.fed + 1);
   function judge(g, w) {
     w = w || week(g);
@@ -225,11 +244,11 @@
     const tidy = Math.max(0, 100 - weeds * 6 - leaves * 4 - dmg * 8 - wilted * 12);
     const crit = { theme: scale(th), harmony: scale(harmony), layers: scale(layers), nbr: scale(nbr), tidy: scale(tidy) };
     const prize = g.rules >= 2 ? prizePoints(g, themeId, w) : 0;
-    const bonus = Math.min(12, rare * 4) + (hasStruct(g, 2) ? 5 : 0) + (hasStruct(g, 1) ? 3 : 0) + prize;
+    const bonus = Math.min(12, rare * 4) + (hasStruct(g, 2) ? 5 : 0) + (hasStruct(g, 1) ? 3 : 0) + prize + (g.rules >= 3 ? g.stall.length * STALL_POINTS : 0);
     const cap = v => Math.max(0, Math.min(100, v + bonus));
     const J = g.rules >= 2 ? [cap(Math.floor((crit.theme * 50 + crit.nbr * 30 + crit.tidy * 20) / 100)), cap(Math.floor((crit.harmony * 50 + crit.theme * 30 + crit.layers * 20) / 100)), cap(Math.floor((crit.layers * 35 + crit.tidy * 35 + crit.theme * 20 + crit.nbr * 10) / 100))]
       : [cap(Math.floor((crit.theme * 40 + crit.nbr * 40 + crit.tidy * 20) / 100)), cap(Math.floor((crit.harmony * 60 + crit.layers * 20 + crit.theme * 20) / 100)), cap(Math.floor((crit.layers * 40 + crit.tidy * 40 + crit.nbr * 20) / 100))];
-    return { w, theme: themeId, crit, J, bonus, prize, offTheme: g.rules >= 2 && th < THEME_MIN, th, fill, plants: n, total: Math.round((J[0] + J[1] + J[2]) / 3) };
+    return { w, theme: themeId, crit, J, bonus, prize, offTheme: g.rules >= 2 && th < THEME_MIN, noWish: g.rules >= 3 && !wishMet(g), th, fill, plants: n, total: Math.round((J[0] + J[1] + J[2]) / 3) };
   }
   // what the judges look at: for the texts of the page
   const JUDGES = [
@@ -239,14 +258,14 @@
   ];
 
   function runContest(g) {
-    const w = week(g) - 1, j = judge(g, w), d = g.dm, base = (g.rules >= 2 ? RIVAL_BASE2 : RIVAL_BASE)[Math.min(w, 4) - 1] + (w > 4 ? Math.min(20, (w - 4) * 2) : 0) + (d - 1) * 6 + (w === FINALE ? g.rivalBoost : 0);
+    const w = week(g) - 1, j = judge(g, w), d = g.dm, base = (g.rules >= 2 ? RIVAL_BASE2 : RIVAL_BASE)[Math.min(w, 4) - 1] + (w > 4 ? Math.min(20, (w - 4) * 2) : 0) + (d - 1) * 6 + (w === FINALE ? g.rivalBoost : 0) + (g.rules >= 3 && w < FINALE ? RIVAL_UP : 0);
     const rivals = []; for (let i = 0; i < 4; i++) rivals.push(Math.max(10, Math.min(99, base + ri(g, 17) - 8 - i * 3)));
     let rank = 1 + rivals.filter(r => r > j.total).length;
-    const off = rank === 1 && j.offTheme; if (off) rank = 2;          // rules 2: no first place without the theme
+    const off = rank === 1 && j.offTheme, unwished = rank === 1 && !off && j.noWish; if (off || unwished) rank = 2;          // rules 2: no first place without the theme
     const coins = RANK_COINS[rank - 1];
     g.coins += coins;
-    const r = { w, name: w <= FINALE ? CONTESTS[w - 1] : 'Rotating contest ' + (w - FINALE), theme: j.theme, crit: j.crit, J: j.J, total: j.total, rivals, rank, coins, bonus: RANK_BONUS[rank - 1], solved: false }; if (off) r.off = true;
-    g.fed = 0;
+    const r = { w, name: w <= FINALE ? CONTESTS[w - 1] : 'Rotating contest ' + (w - FINALE), theme: j.theme, crit: j.crit, J: j.J, total: j.total, rivals, rank, coins, bonus: RANK_BONUS[rank - 1], solved: false }; if (off) r.off = true; if (unwished) r.unwished = true;
+    g.fed = 0; if (g.rules >= 3) g.stall = [];
     if (w === FINALE) { r.solved = g.clues >= TUNE.solveClues; g.solved = r.solved; }
     g.res.push(r);
     if (w === FINALE) { g.finished = true; g.finishScore = score(g); }
@@ -304,7 +323,7 @@
   }
 
   // ---------- actions ----------
-  const OPS = { clear: 'c', weed: 'w', plant: 'p', move: 'm', remove: 'r', water: 'a', waterall: 'A', harvest: 'h', harvestall: 'H', path: 't', build: 'b', dog: 'd', feed: 'f' };
+  const OPS = { clear: 'c', weed: 'w', plant: 'p', move: 'm', remove: 'r', water: 'a', waterall: 'A', harvest: 'h', harvestall: 'H', path: 't', build: 'b', dog: 'd', feed: 'f', swap: 'x', stall: 's' };
   const OPN = {}; for (const k in OPS) OPN[OPS[k]] = k;
   function clearCost(g) { return Math.min(TUNE.clearMax, TUNE.clearBase + TUNE.clearStep * g.cleared); }
   function unlocked(g, p) {
@@ -353,6 +372,12 @@
         const p = g.pl[g.at[ix(fx, fy)]]; if (p.t === PI.lotus && !structNear(g, x, y, 1, 1)) return 'The lotus needs a pond next to it';
         p.x = x; p.y = y; reindex(g); return '';
       }
+      case 'swap': {
+        const fx = a.fx | 0, fy = a.fy | 0; if (!inb(fx, fy) || !inb(x, y) || g.at[ix(fx, fy)] < 0 || g.at[i] < 0 || ix(fx, fy) === i) return 'Nothing to swap';
+        const p = g.pl[g.at[ix(fx, fy)]], q = g.pl[g.at[i]];
+        if ((p.t === PI.lotus && !structNear(g, x, y, 1, 1)) || (q.t === PI.lotus && !structNear(g, fx, fy, 1, 1))) return 'The lotus needs a pond next to it';
+        q.x = p.x; q.y = p.y; p.x = x; p.y = y; reindex(g); return '';
+      }
       case 'remove': {
         if (!inb(x, y)) return 'Out of the garden';
         if (g.at[i] >= 0) { const p = g.pl[g.at[i]]; g.coins += Math.floor(PL[p.t].cost / 2); g.pl.splice(g.at[i], 1); g.pl.forEach((q, k) => { q.i = k; }); reindex(g); return ''; }
@@ -393,6 +418,11 @@
         const c = feedCost(g); if (g.coins < c) return 'Costs ' + c + ' coins';
         g.coins -= c; g.fed++; p.pz = week(g); return '';
       }
+      case 'stall': {
+        if (g.rules < 3) return 'Unknown action'; const k = stallOf(g); if (k < 0) return 'The market comes on day 4 of the week';
+        if (g.stall.indexOf(k) >= 0) return 'Bought already'; const c = stallCost(g); if (g.coins < c) return 'Costs ' + c + ' coins';
+        g.coins -= c; g.stall.push(k); return '';
+      }
       case 'dog': {
         if (g.dog) return 'You have a dog'; if (week(g) < DOG.wk) return 'The dog opens in week ' + DOG.wk; if (g.coins < DOG.cost) return 'Costs ' + DOG.cost + ' coins';
         g.coins -= DOG.cost; g.dog = true; return '';
@@ -409,11 +439,11 @@
 
   // ---------- replay ----------
   const b36 = v => (v >>> 0).toString(36);
-  function encA(a) { const o = OPS[a.t]; const f = [o]; if (a.t === 'plant') f.push(a.p, a.x, a.y); else if (a.t === 'move') f.push(a.fx, a.fy, a.x, a.y); else if (a.t === 'build') f.push(a.b, a.x, a.y); else if ('x' in a) f.push(a.x, a.y); return f.join('.'); }
+  function encA(a) { const o = OPS[a.t]; const f = [o]; if (a.t === 'plant') f.push(a.p, a.x, a.y); else if (a.t === 'move' || a.t === 'swap') f.push(a.fx, a.fy, a.x, a.y); else if (a.t === 'build') f.push(a.b, a.x, a.y); else if ('x' in a) f.push(a.x, a.y); return f.join('.'); }
   function decA(s) {
     const f = s.split('.'), t = OPN[f[0]]; if (!t) return null; const n = f.slice(1).map(v => parseInt(v, 10)); if (n.some(v => !isFinite(v))) return null;
-    const want = t === 'plant' || t === 'build' ? 3 : t === 'move' ? 4 : ['clear', 'weed', 'remove', 'water', 'harvest', 'path', 'feed'].indexOf(t) >= 0 ? 2 : 0; if (n.length !== want) return null;
-    if (t === 'plant') return { t, p: n[0], x: n[1], y: n[2] }; if (t === 'move') return { t, fx: n[0], fy: n[1], x: n[2], y: n[3] }; if (t === 'build') return { t, b: n[0], x: n[1], y: n[2] };
+    const want = t === 'plant' || t === 'build' ? 3 : t === 'move' || t === 'swap' ? 4 : ['clear', 'weed', 'remove', 'water', 'harvest', 'path', 'feed'].indexOf(t) >= 0 ? 2 : 0; if (n.length !== want) return null;
+    if (t === 'plant') return { t, p: n[0], x: n[1], y: n[2] }; if (t === 'move' || t === 'swap') return { t, fx: n[0], fy: n[1], x: n[2], y: n[3] }; if (t === 'build') return { t, b: n[0], x: n[1], y: n[2] };
     if (['clear', 'weed', 'remove', 'water', 'harvest', 'path', 'feed'].indexOf(t) >= 0) return { t, x: n[0], y: n[1] };
     return { t };
   }
@@ -457,12 +487,13 @@
       for (const s of g.sab) { mix(s.got ? 1 : 0); for (const i of s.tiles) mix(i); }
       for (const t of g.themes) mix(THEMES.findIndex(q => q.id === t));
     }
+    if (g.rules >= 3) { mix(g.wish ? g.wish.p * 100 + g.wish.n : -1); for (const k of g.stall) mix(k + 1); }
     for (const e of g.ev) { mix(e.at); mix(e.k.length); } for (const r of g.res) { mix(r.total); mix(r.rank); }
     return h >>> 0;
   }
   function scoreParts(g) { return g.res.filter(r => r.w <= FINALE).map(r => ({ name: r.name, total: r.total, bonus: r.bonus, rank: r.rank })).concat(g.solved ? [{ name: 'Mystery solved', total: TUNE.solveBonus, bonus: 0, rank: 0 }] : []); }
 
-  const api = { VERSION, CODE, RULES, MARKET, THEME_MIN, marketOpen, feedCost, suits, DT, W, H, N, DAY, WEEK, WARN, POURCAP, FINALE, PL, PI, STRUCT, DOG, PATH_COST, THEMES, PAGES, JUDGES, SEASONS, CONTESTS, HUES, EVN, EV, TUNE, DIFFICULTY, PACES, ZONE_WEEK, CULPRIT, RANK_COINS, RANK_BONUS,
+  const api = { VERSION, CODE, RULES, MARKET, THEME_MIN, WISH, STALL, STALL_POINTS, stallOf, stallCost, wishHave, wishMet, marketOpen, feedCost, suits, DT, W, H, N, DAY, WEEK, WARN, POURCAP, FINALE, PL, PI, STRUCT, DOG, PATH_COST, THEMES, PAGES, JUDGES, SEASONS, CONTESTS, HUES, EVN, EV, TUNE, DIFFICULTY, PACES, ZONE_WEEK, CULPRIT, RANK_COINS, RANK_BONUS,
     newGame, tick, act, apply, score, scoreParts, judge, warnings, clearCost, unlocked, placeCheck, week, season, day, secs, themeOf, encodeReplay, decodeReplay, decodeReplayWhy, newReplay, replayTick, hash, mulberry32, ix, plantAt, neigh, structNear, hasStruct, reindex };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Sim = api;
 })(typeof self !== 'undefined' ? self : this);
