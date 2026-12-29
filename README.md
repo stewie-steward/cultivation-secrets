@@ -45,3 +45,13 @@ Add `?demo` to the address for every picture, plant, effect and light of the cho
 
 ## Files
 `sim.js` rules (no DOM, no clock), `art.js` drawing (Retro theme, cached ground layer, plant sprites, ambient animation, tap effects), `painted.js` the three painted themes (one renderer, picture sets in `assets/<style>/`: blended ground, cast shadows, depth sorting, light and weather), `paint.js` picture loading and glows, `index.html` page, panel and input, `audio.js` and `sounds.js` the sounds, `ui.js` menu and settings, `demo.js` the asset sheet and demo scene.
+
+## Development
+
+This repository is a mirror: the game is developed elsewhere and published here as full source, so changes made directly here are not kept.
+
+No build step: serve the folder and open it (`python3 -m http.server`). Tests run with Node:
+
+```sh
+node test/rules.js
+```
